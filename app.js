@@ -1,4 +1,4 @@
-// ═══════════ سوپر اپلیکیشن جامع رتبه - منطق اصلی ═══════════
+// ═══════════ سوپر اپلیکیشن جامع رتبه - منطق اصلی (نسخه نهایی v2.0.0) ═══════════
 
 const App = {
   questions: [],
@@ -9,6 +9,7 @@ const App = {
   _examCats: {},
   _selectedSubject: null,
   _lastResult: null,
+  _searchIndex: null,
 
   // ─── راه‌اندازی ───
   async init() {
@@ -16,39 +17,131 @@ const App = {
     const devEl = document.getElementById('deviceIdDisplay');
     if (devEl) devEl.textContent = this.deviceId;
 
-    // ۱. لود سوالات (اول از همه، چون در حالت آفلاین هم لازم است)
-    try {
-      const res = await fetch('questions.json', { cache: 'default' });
-      const data = await res.json();
-      this.questions = data.questions || [];
-      console.log(`✅ ${this.questions.length} سوال لود شد`);
-    } catch (e) {
-      console.error('خطا در لود سوالات:', e);
+    // ۱. لود سوالات از IndexedDB (سریع‌ترین)
+    try { this.questions = await this.loadFromIndexedDB('questions') || []; } catch(e) {}
+
+    // ۲. اگه خالی بود، از localStorage
+    if (this.questions.length === 0) {
+      try {
+        const ls = localStorage.getItem('rotbee_questions_cache');
+        if (ls) this.questions = JSON.parse(ls);
+      } catch(e) {}
     }
 
-    // ۲. چک اگه کاربر قبلاً لاگین کرده (حتی آفلاین)
+    // ۳. اگه بازم خالی بود، از CDN / Local
+    if (this.questions.length === 0) {
+      this.questions = await this.fetchQuestionsFromCDN();
+      if (this.questions.length > 0) {
+        try {
+          localStorage.setItem('rotbee_questions_cache', JSON.stringify(this.questions));
+          await this.saveToIndexedDB('questions', this.questions);
+        } catch(e) {}
+      }
+    }
+
+    console.log(`✅ ${this.questions.length} سوال آماده`);
+    this.buildSearchIndex();
+
+    // ۴. چک لاگین
     const saved = localStorage.getItem('rotbee_user');
     if (saved) {
       const user = JSON.parse(saved);
       if (this.isSubscriptionValid(user)) {
         this.hideSplash();
         this.showSection('dashboard');
+        this.checkUpdate();
         return;
       }
     }
 
-    // ۳. اگه لاگین نکرده، اینترنت رو چک کن
     if (!navigator.onLine) {
       this.showNoInternet();
       return;
     }
 
-    // ۴. چک آپدیت
-    const hasUpdate = await this.checkUpdate();
-    if (hasUpdate) return;
-
     this.hideSplash();
     this.showSection('login');
+    this.checkUpdate();
+  },
+
+  async fetchQuestionsFromCDN() {
+    const sources = [
+      'questions.json',
+      'https://cdn.jsdelivr.net/gh/samirotbee-design/Rotbee@main/questions.json',
+      'https://samirotbee-design.github.io/Rotbee/questions.json',
+      'https://raw.githubusercontent.com/samirotbee-design/Rotbee/main/questions.json'
+    ];
+    for (const url of sources) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        const res = await fetch(url, { cache: 'force-cache', signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.questions && data.questions.length > 0) return data.questions;
+        }
+      } catch(e) { console.warn('منبع خطا داد:', url, e.message); }
+    }
+    return [];
+  },
+
+  async saveToIndexedDB(key, value) {
+    if (!window.indexedDB) return;
+    return new Promise((resolve) => {
+      const req = indexedDB.open('rotbee-db', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('store')) db.createObjectStore('store');
+      };
+      req.onsuccess = (e) => {
+        const db = e.target.result;
+        try {
+          const tx = db.transaction('store', 'readwrite');
+          tx.objectStore('store').put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch(e) { resolve(false); }
+      };
+      req.onerror = () => resolve(false);
+    });
+  },
+
+  async loadFromIndexedDB(key) {
+    if (!window.indexedDB) return null;
+    return new Promise((resolve) => {
+      const req = indexedDB.open('rotbee-db', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('store')) db.createObjectStore('store');
+      };
+      req.onsuccess = (e) => {
+        const db = e.target.result;
+        try {
+          const tx = db.transaction('store', 'readonly');
+          const get = tx.objectStore('store').get(key);
+          get.onsuccess = () => resolve(get.result || null);
+          get.onerror = () => resolve(null);
+        } catch(e) { resolve(null); }
+      };
+      req.onerror = () => resolve(null);
+    });
+  },
+
+  buildSearchIndex() {
+    this._searchIndex = {};
+    this._allWords = new Set();
+    this.questions.forEach((q, idx) => {
+      const text = (q.questionText || '') + ' ' + (q.explanation || '') + ' ' + (q.subject || '') + ' ' + (q.category || '');
+      const words = text.split(/[\s،.؟?!:؛,]+/).filter(w => w.length > 2);
+      words.forEach(w => {
+        if (!this._searchIndex[w]) this._searchIndex[w] = new Set();
+        this._searchIndex[w].add(idx);
+        this._allWords.add(w);
+      });
+    });
+    this._indexSize = Object.keys(this._searchIndex).length;
+    console.log(`🔍 ایندکس: ${this._indexSize} کلمه`);
   },
 
   hideSplash() {
@@ -169,7 +262,6 @@ const App = {
     const planNames = { N: 'عادی', V: 'VIP', S: 'ویژه رتبه' };
     document.getElementById('planBadge').textContent = 'اشتراک: ' + (planNames[user.plan] || '---');
     document.getElementById('daysBadge').textContent = this.getDaysRemaining(user) + ' روز';
-
     document.getElementById('statStreak').textContent = this.getStreak();
 
     const attempts = JSON.parse(localStorage.getItem('rotbee_attempts') || '[]');
@@ -390,7 +482,7 @@ const App = {
     });
   },
 
-  // ─── چت ───
+  // ─── چت (دستیار هوشمند) ───
   initChat() {
     const el = document.getElementById('chatMessages');
     if (el.children.length > 0) return;
@@ -431,20 +523,46 @@ const App = {
     const words = clean.split(/\s+/).filter(w => w.length > 2);
     if (words.length === 0) return 'لطفاً کلمه کلیدی معتبر وارد کنید.';
 
+    // جستجوی فوق سریع با Inverted Index
+    if (this._searchIndex) {
+      const candidateSets = words.map(w => this._searchIndex[w] || new Set());
+      const candidates = new Set();
+      candidateSets.forEach(s => s.forEach(i => candidates.add(i)));
+
+      if (candidates.size > 0) {
+        const scored = [];
+        candidates.forEach(idx => {
+          const q = this.questions[idx];
+          let score = 0;
+          words.forEach(w => {
+            if (q.questionText && q.questionText.includes(w)) score += 10;
+            if (q.subject && q.subject.includes(w)) score += 5;
+            if (q.category && q.category.includes(w)) score += 5;
+            if (q.explanation && q.explanation.includes(w)) score += 2;
+          });
+          scored.push({ q, score });
+        });
+        scored.sort((a, b) => b.score - a.score);
+        const best = scored[0];
+        if (best && best.score >= 10) {
+          return `🤖 سوال مرتبط:\n\n${best.q.questionText}\n\n💡 پاسخ: ${best.q.explanation || 'بدون توضیح'}`;
+        }
+      }
+      return '🤖 سوالی مرتبط با کلمات کلیدی شما پیدا نکردم.';
+    }
+
+    // Fallback خطی
     let bestMatch = null;
     let bestScore = 0;
-
     this.questions.forEach(q => {
       let score = 0;
       words.forEach(w => {
-        if (q.questionText.includes(w)) score += 10;
+        if (q.questionText && q.questionText.includes(w)) score += 10;
         if (q.subject && q.subject.includes(w)) score += 5;
-        if (q.category && q.category.includes(w)) score += 5;
         if (q.explanation && q.explanation.includes(w)) score += 2;
       });
       if (score > bestScore) { bestScore = score; bestMatch = q; }
     });
-
     if (bestMatch && bestScore >= 10) {
       return `🤖 سوال مرتبط:\n\n${bestMatch.questionText}\n\n💡 پاسخ: ${bestMatch.explanation || 'بدون توضیح'}`;
     }
@@ -454,36 +572,14 @@ const App = {
   // ─── راهنما ───
   showHelp(key) {
     const helps = {
-      dashboard: {
-        title: 'راهنمای داشبورد',
-        text: 'در این صفحه آمار شما نمایش داده می‌شود:\n\n🔥 استریک: روزهای متوالی که وارد اپ شده‌اید\n🎯 پیشرفت: درصد پاسخ‌های صحیح\n🏆 آزمون‌ها: تعداد آزمون‌های داده شده\n\nاز دکمه‌های زیر به بخش‌های مختلف بروید.'
-      },
-      exam: {
-        title: 'راهنمای آزمون',
-        text: '۱. ابتدا یک دسته (مثل حقوق مدنی) انتخاب کنید.\n۲. سپس یک درس (مثل بیع) انتخاب کنید.\n۳. دکمه «شروع آزمون» را بزنید.\n\n۱۰ سوال تصادفی از آن درس نمایش داده می‌شود.'
-      },
-      quiz: {
-        title: 'داخل آزمون',
-        text: 'با انتخاب یکی از گزینه‌ها، پاسخ شما ثبت می‌شود.\nبا دکمه‌های «قبلی» و «بعدی» بین سوالات جابجا شوید.\nدر سوال آخر، دکمه «پایان» را بزنید.'
-      },
-      result: {
-        title: 'راهنمای کارنامه',
-        text: 'نمره شما در بالای صفحه نمایش داده می‌شود.\nدر پایین، هر سوال با پاسخ صحیح (سبز) و پاسخ شما (قرمز) و توضیح تشریحی نمایش داده می‌شود.'
-      },
-      wrong: {
-        title: 'راهنمای دفتر اشتباهات',
-        text: 'تمام سوالاتی که در آزمون‌ها غلط زده‌اید، به صورت خودکار در این بخش ذخیره می‌شوند.\nبا مرور آن‌ها، از اشتباهات خود درس بگیرید.'
-      },
-      chat: {
-        title: 'راهنمای دستیار هوشمند',
-        text: 'این ربات در بانک ۹۳۹ سوالی جستجو می‌کند.\nیک کلمه کلیدی واضح (مثل «خیار» یا «برات») بنویسید.\nنیازی به اینترنت ندارد و کاملاً آفلاین کار می‌کند.'
-      },
-      about: {
-        title: 'راهنمای درباره ما',
-        text: 'در این صفحه اطلاعات شرکای تجاری، شماره‌های پشتیبانی و توضیحات نرم‌افزار نمایش داده می‌شود.'
-      }
+      dashboard: { title: 'راهنمای داشبورد', text: 'در این صفحه آمار شما نمایش داده می‌شود:\n\n🔥 استریک: روزهای متوالی که وارد اپ شده‌اید\n🎯 پیشرفت: درصد پاسخ‌های صحیح\n🏆 آزمون‌ها: تعداد آزمون‌های داده شده\n\nاز دکمه‌های زیر به بخش‌های مختلف بروید.' },
+      exam: { title: 'راهنمای آزمون', text: '۱. ابتدا یک دسته (مثل حقوق مدنی) انتخاب کنید.\n۲. سپس یک درس (مثل بیع) انتخاب کنید.\n۳. دکمه «شروع آزمون» را بزنید.\n\n۱۰ سوال تصادفی از آن درس نمایش داده می‌شود.' },
+      quiz: { title: 'داخل آزمون', text: 'با انتخاب یکی از گزینه‌ها، پاسخ شما ثبت می‌شود.\nبا دکمه‌های «قبلی» و «بعدی» بین سوالات جابجا شوید.\nدر سوال آخر، دکمه «پایان» را بزنید.' },
+      result: { title: 'راهنمای کارنامه', text: 'نمره شما در بالای صفحه نمایش داده می‌شود.\nدر پایین، هر سوال با پاسخ صحیح (سبز) و پاسخ شما (قرمز) و توضیح تشریحی نمایش داده می‌شود.' },
+      wrong: { title: 'راهنمای دفتر اشتباهات', text: 'تمام سوالاتی که در آزمون‌ها غلط زده‌اید، به صورت خودکار در این بخش ذخیره می‌شوند.\nبا مرور آن‌ها، از اشتباهات خود درس بگیرید.' },
+      chat: { title: 'راهنمای دستیار هوشمند', text: 'این ربات در بانک ۹۳۹ سوالی جستجو می‌کند.\nیک کلمه کلیدی واضح (مثل «خیار» یا «برات») بنویسید.\nنیازی به اینترنت ندارد و کاملاً آفلاین کار می‌کند.' },
+      about: { title: 'راهنمای درباره ما', text: 'در این صفحه اطلاعات شرکای تجاری، شماره‌های پشتیبانی و توضیحات نرم‌افزار نمایش داده می‌شود.' }
     };
-
     const h = helps[key] || { title: 'راهنما', text: '' };
     document.getElementById('helpTitle').textContent = h.title;
     document.getElementById('helpText').style.whiteSpace = 'pre-line';
@@ -497,18 +593,32 @@ const App = {
 
   // ─── آپدیت ───
   async checkUpdate() {
-    try {
-      const res = await fetch('https://raw.githubusercontent.com/samirotbee-design/Rotbee/main/version.json', { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.latest_version && data.latest_version !== '2.0.0') {
-          document.getElementById('updateMessage').textContent = data.update_message || 'لطفاً نسخه جدید را نصب کنید.';
-          document.getElementById('updateModal').classList.remove('hidden');
-          return true;
+    const urls = [
+      'https://cdn.jsdelivr.net/gh/samirotbee-design/Rotbee@main/version.json',
+      'https://raw.githubusercontent.com/samirotbee-design/Rotbee/main/version.json'
+    ];
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.latest_version && data.latest_version !== '2.0.0') {
+            const force = data.force_update === true;
+            document.getElementById('updateMessage').textContent = data.update_message || 'نسخه جدید موجود است.';
+            document.getElementById('updateModal').classList.remove('hidden');
+            const closeBtn = document.getElementById('updateModal').querySelector('button[onclick*="hideUpdate"]');
+            if (!force && closeBtn) closeBtn.style.display = 'block';
+            else if (closeBtn) closeBtn.style.display = 'none';
+            return true;
+          }
         }
-      }
-    } catch (e) {}
+      } catch(e) {}
+    }
     return false;
+  },
+
+  hideUpdate() {
+    document.getElementById('updateModal').classList.add('hidden');
   },
 
   openUpdateLink() {
