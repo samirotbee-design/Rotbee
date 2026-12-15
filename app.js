@@ -675,3 +675,116 @@ window.addEventListener('offline', () => {
     App.showNoInternet();
   }
 });
+
+// ═══════════ افزودنی‌های رابط کاربری لاکچری ═══════════
+(function() {
+  var quotes = [
+    'هر روز یک قدم به عدالت نزدیک‌تر شو.',
+    'موفقیت در حقوق، حاصل تکرار و دقت است.',
+    'امروز را با تمرکز شروع کن تا فردا افتخار کنی.',
+    'دانش حقوقی، سپر دفاع از حق است.',
+    'تسلیم نشو؛ رتبه‌های برتر از دل استمرار می‌آیند.'
+  ];
+
+  var pomoSeconds = 25 * 60;
+  var pomoTimer = null;
+  var pomoRunning = false;
+
+  function updatePomoUI() {
+    var disp = document.getElementById('pomoDisplay');
+    var ring = document.getElementById('timerRing');
+    var btn = document.getElementById('pomoBtn');
+    if (!disp) return;
+    var m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+    var s = String(pomoSeconds % 60).padStart(2, '0');
+    disp.textContent = m + ':' + s;
+    if (ring) {
+      var total = 25 * 60;
+      var c = 2 * Math.PI * 52;
+      ring.style.strokeDasharray = c;
+      ring.style.strokeDashoffset = c * (1 - pomoSeconds / total);
+    }
+    if (btn) btn.textContent = pomoRunning ? '⏸' : '▶';
+  }
+
+  window.App = window.App || {};
+  App.togglePomodoro = function() {
+    if (pomoRunning) {
+      clearInterval(pomoTimer);
+      pomoRunning = false;
+    } else {
+      pomoRunning = true;
+      pomoTimer = setInterval(function() {
+        if (pomoSeconds > 0) {
+          pomoSeconds--;
+          updatePomoUI();
+        } else {
+          clearInterval(pomoTimer);
+          pomoRunning = false;
+          pomoSeconds = 25 * 60;
+          updatePomoUI();
+          if (App.toast) App.toast('⏰ زمان استراحت کوتاه است!');
+        }
+      }, 1000);
+    }
+    updatePomoUI();
+  };
+
+  function toFa(n) {
+    return String(n).padStart(2, '0').replace(/\d/g, function(d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+  }
+
+  function initLuxWidgets() {
+    var qEl = document.getElementById('dailyQuote');
+    if (qEl) {
+      var dayIdx = new Date().getDate() % quotes.length;
+      qEl.textContent = quotes[dayIdx];
+    }
+    updatePomoUI();
+
+    var cdD = document.getElementById('cdDays');
+    var cdH = document.getElementById('cdHours');
+    var cdM = document.getElementById('cdMins');
+    var cdS = document.getElementById('cdSecs');
+    if (cdD && !window._cdInterval) {
+      function tickCountdown() {
+        var now = new Date();
+        var target = new Date(now);
+        var day = now.getDay();
+        var diffDays = (5 - day + 7) % 7;
+        target.setDate(now.getDate() + diffDays);
+        target.setHours(20, 0, 0, 0);
+        if (target <= now) target.setDate(target.getDate() + 7);
+        var diff = Math.max(0, target - now);
+        var d = Math.floor(diff / 86400000); diff -= d * 86400000;
+        var h = Math.floor(diff / 3600000); diff -= h * 3600000;
+        var m = Math.floor(diff / 60000); diff -= m * 60000;
+        var s = Math.floor(diff / 1000);
+        cdD.textContent = toFa(d);
+        cdH.textContent = toFa(h);
+        cdM.textContent = toFa(m);
+        cdS.textContent = toFa(s);
+      }
+      tickCountdown();
+      window._cdInterval = setInterval(tickCountdown, 1000);
+    }
+
+    document.querySelectorAll('.nav-item').forEach(function(btn) {
+      btn.classList.toggle('active', btn.dataset.nav === App.currentSection);
+    });
+  }
+
+  if (App.showSection) {
+    var origShowSection = App.showSection;
+    App.showSection = function(name) {
+      origShowSection.call(this, name);
+      initLuxWidgets();
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initLuxWidgets);
+  } else {
+    initLuxWidgets();
+  }
+})();
