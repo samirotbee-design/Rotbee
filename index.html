@@ -3,319 +3,355 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#2563EB">
+<meta name="theme-color" content="#060d1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="رتبه">
-<title>سوپر اپلیکیشن جامع رتبه (حقوق)</title>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
+<title>سوپر اپلیکیشن جامع رتبه (حقوق)</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/logo.png">
+<link rel="icon" type="image/png" href="icons/logo.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- ═══════════ اسپلش (لودینگ) ═══════════ -->
+<!-- اسپلش -->
 <div id="splash" class="splash-screen">
-  <div class="logo-circle" style="width:120px;height:120px;">
-    <span style="font-size:70px;">R</span>
+  <div class="splash-glow">
+    <img src="icons/logo.png" alt="رتبه" class="splash-logo">
   </div>
-  <h1 style="margin-top:20px;">سوپر اپلیکیشن جامع رتبه</h1>
+  <h1 class="splash-title">سوپر اپلیکیشن جامع رتبه</h1>
   <p class="subtitle">(حقوق)</p>
-  <div class="loader" style="margin-top:40px;width:40px;height:40px;border-width:4px;"></div>
   <p id="splashStatus" class="subtitle" style="margin-top:16px;">در حال بارگذاری...</p>
 </div>
 
-<!-- ═══════════ صفحه لاگین ═══════════ -->
+<!-- لاگین -->
 <div id="loginSection" class="section">
   <div class="container">
-    <div style="padding-top:40px;">
-      <div class="glass-card">
-        <div class="logo-circle"><span>R</span></div>
-        <h1>فعال‌سازی اشتراک</h1>
-        <p class="subtitle">کد اشتراکی که ادمین برای شما ساخته را وارد کنید</p>
-
-        <div class="form-group">
-          <label class="form-label">کد اشتراک</label>
-          <input type="text" id="loginCode" class="ltr" placeholder="RTB-V-90-XXXX-XXXX" autocomplete="off">
-        </div>
-
-        <div id="loginError" class="alert-error" style="display:none;"></div>
-
-        <button class="btn btn-accent" id="loginBtn" onclick="App.login()">فعال‌سازی و ورود</button>
-
-        <div style="text-align:center;margin-top:20px;">
-          <p style="font-size:12px;color:var(--text-muted);">Device ID دستگاه شما:</p>
-          <p id="deviceIdDisplay" style="font-family:monospace;font-size:18px;font-weight:bold;letter-spacing:3px;color:var(--accent);margin-top:4px;">...</p>
-          <button onclick="App.copyDeviceId()" style="background:transparent;border:none;color:var(--accent);font-size:12px;margin-top:8px;cursor:pointer;">📋 کپی</button>
-        </div>
-
-        <div style="text-align:center;margin-top:24px;">
-          <a href="admin.html" style="color:var(--text-muted);font-size:13px;text-decoration:none;">🔐 ورود ادمین</a>
-        </div>
+    <div class="glass-card gold-border" style="text-align:center;margin-top:40px;">
+      <img src="icons/logo.png" alt="رتبه" style="width:86px;height:86px;object-fit:contain;margin:0 auto 12px;display:block;filter:drop-shadow(0 0 14px rgba(245,197,66,.45));">
+      <h2 class="gold-text">سوپر اپلیکیشن رتبه</h2>
+      <p class="subtitle">ورود با کد اشتراک</p>
+      <div style="text-align:center;margin:18px 0;padding:14px;background:rgba(245,197,66,.07);border:1px dashed rgba(245,197,66,.4);border-radius:14px;">
+        <p style="font-size:12px;color:var(--text-muted);">شناسه دستگاه شما (Device ID):</p>
+        <p id="deviceIdDisplay" style="font-family:monospace;font-size:22px;font-weight:bold;letter-spacing:3px;color:var(--gold);margin-top:4px;">...</p>
+        <button class="btn-mini" onclick="App.copyDeviceId()">📋 کپی شناسه</button>
       </div>
+      <div class="form-group">
+        <label>کد اشتراک خود را وارد کنید:</label>
+        <input type="text" id="loginCode" class="ltr" placeholder="RTB-V-90-XXXX-XXXX" autocomplete="off">
+      </div>
+      <div id="loginError" class="alert-error" style="display:none;"></div>
+      <button class="btn btn-gold" id="loginBtn" onclick="App.login()">فعال‌سازی و ورود</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ داشبورد ═══════════ -->
+<!-- داشبورد اصلی طبق عکس -->
 <div id="dashboardSection" class="section">
-  <div class="container">
-    <div class="app-header">
-      <div class="header-title">داشبورد</div>
-      <div style="display:flex;gap:8px;">
-        <button class="header-btn" onclick="App.showHelp('dashboard')">?</button>
-        <button class="header-btn" onclick="App.logout()">🚪</button>
-      </div>
-    </div>
+  <div class="container dash-wrap">
 
-    <div class="welcome-card">
-      <h2>خوش آمدی! 🎯</h2>
-      <div style="margin-top:12px;">
-        <span class="badge" id="planBadge">اشتراک: ---</span>
-        <span class="badge" id="daysBadge">--- روز</span>
+    <header class="lux-header">
+      <div class="lux-user">
+        <div class="lux-avatar">
+          <img src="icons/logo.png" alt="رتبه">
+          <span class="avatar-online"></span>
+        </div>
+        <div>
+          <div class="lux-greet">روزت بخیر، <span id="userName">دانشجو</span></div>
+          <div class="lux-sub"><span id="planBadge">اشتراک: ---</span> • <span id="daysBadge">--- روز</span></div>
+        </div>
       </div>
-    </div>
+      <div class="lux-header-right">
+        <div class="lux-streak">🔥 <span id="statStreak">0</span> روز</div>
+        <button class="lux-bell" onclick="App.showHelp('dashboard')" title="راهنما">🔔<span class="dot"></span></button>
+      </div>
+    </header>
 
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-icon">🔥</div>
-        <div class="stat-value" id="statStreak">0</div>
-        <div class="stat-label">استریک</div>
+    <section class="lux-top-row">
+      <div class="timer-card">
+        <svg class="timer-ring" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" class="ring-bg"></circle>
+          <circle cx="60" cy="60" r="52" class="ring-fg" id="timerRing"></circle>
+        </svg>
+        <div class="timer-inner">
+          <span class="timer-label">تایمر</span>
+          <span class="timer-time" id="pomoDisplay">25:00</span>
+          <button class="timer-btn" id="pomoBtn" onclick="App.togglePomodoro()">▶</button>
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon">🎯</div>
-        <div class="stat-value" id="statProgress">0%</div>
-        <div class="stat-label">پیشرفت</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">🏆</div>
-        <div class="stat-value" id="statAttempts">0</div>
-        <div class="stat-label">آزمون‌ها</div>
-      </div>
-    </div>
 
-    <div class="menu-grid">
-      <div class="menu-item" onclick="App.goTo('exam')">
-        <div class="menu-icon">📖</div>
-        <div class="menu-label">آزمون جدید</div>
+      <div class="quote-box">
+        <div class="quote-tag">جمله انگیزشی امروز</div>
+        <p id="dailyQuote">هر روز یک قدم به عدالت نزدیک‌تر شو.</p>
       </div>
-      <div class="menu-item" onclick="App.goTo('wrong')">
-        <div class="menu-icon">❌</div>
-        <div class="menu-label">دفتر اشتباهات</div>
+
+      <div class="justice-art" aria-hidden="true">
+        <svg viewBox="0 0 120 180" class="justice-svg">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffe082"/>
+              <stop offset="50%" stop-color="#f5c542"/>
+              <stop offset="100%" stop-color="#9c6b12"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 18 L60 150" stroke="url(#goldGrad)" stroke-width="4"/>
+          <path d="M28 40 L92 40" stroke="url(#goldGrad)" stroke-width="4"/>
+          <path d="M28 40 L14 82 M28 40 L42 82" stroke="url(#goldGrad)" stroke-width="2"/>
+          <path d="M14 82 Q28 96 42 82" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
+          <path d="M92 40 L78 82 M92 40 L106 82" stroke="url(#goldGrad)" stroke-width="2"/>
+          <path d="M78 82 Q92 96 106 82" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
+          <circle cx="60" cy="16" r="7" fill="url(#goldGrad)"/>
+          <path d="M44 150 L76 150 L84 168 L36 168 Z" fill="url(#goldGrad)" opacity=".85"/>
+        </svg>
       </div>
-      <div class="menu-item" onclick="App.goTo('chat')">
-        <div class="menu-icon">🤖</div>
-        <div class="menu-label">دستیار هوشمند</div>
+    </section>
+
+    <section class="hero-mistakes" onclick="App.goTo('wrong')">
+      <div class="laurel right">🌿</div>
+      <div class="laurel left">🌿</div>
+      <div class="hero-book-icon">📖</div>
+      <h2 class="hero-title">دفتر اشتباهات</h2>
+      <p class="hero-sub">مرور اشتباهات، کلید قبولی تضمینی</p>
+      <button class="btn-hero-gold" onclick="event.stopPropagation();App.goTo('exam')">
+        شروع تست زنی <span>›</span>
+      </button>
+    </section>
+
+    <section class="lux-quick-grid">
+      <button class="quick-circle" onclick="App.goTo('exam')">
+        <span class="qc-icon">⚖️</span>
+        <span class="qc-label">قوانین<br>هوشمند</span>
+      </button>
+      <button class="quick-circle" onclick="App.goTo('chat')">
+        <span class="qc-icon">🎓</span>
+        <span class="qc-label">کلاس<br>هوشمند</span>
+      </button>
+      <button class="quick-circle" onclick="App.goTo('chat')">
+        <span class="qc-icon">🔥</span>
+        <span class="qc-label">انگیزشی</span>
+      </button>
+      <button class="quick-circle" onclick="App.showHelp('dashboard')">
+        <span class="qc-icon">🗓️</span>
+        <span class="qc-label">برنامه‌ریزی</span>
+      </button>
+    </section>
+
+    <section class="stage-exam-card">
+      <div class="stage-title">آزمون مرحله‌ای شماره ۴ - جمعه</div>
+      <div class="stage-body">
+        <div class="stage-percent">
+          <div class="sp-arrow">📈</div>
+          <span id="statProgress">+20%</span>
+          <small>پیشرفت</small>
+        </div>
+        <div class="stage-countdown">
+          <div class="cd-box"><b id="cdDays">۴</b><span>روز</span></div>
+          <div class="cd-box"><b id="cdHours">۱۴</b><span>ساعت</span></div>
+          <div class="cd-box"><b id="cdMins">۵۷</b><span>دقیقه</span></div>
+          <div class="cd-box"><b id="cdSecs">۵۸</b><span>ثانیه</span></div>
+        </div>
       </div>
-      <div class="menu-item" onclick="App.goTo('about')">
-        <div class="menu-icon">ℹ️</div>
-        <div class="menu-label">درباره ما</div>
+      <div class="stage-meta">
+        <span>🏆 آزمون‌ها: <b id="statAttempts">0</b></span>
+        <button class="btn-link-gold" onclick="App.goTo('about')">درباره ما</button>
+        <button class="btn-link-gold" onclick="App.logout()">خروج</button>
       </div>
-    </div>
+    </section>
+
   </div>
+
+  <nav class="lux-bottom-nav">
+    <button class="nav-item active" data-nav="dashboard" onclick="App.goTo('dashboard')">
+      <span class="nav-ico">🏠</span><span>خانه</span>
+    </button>
+    <button class="nav-item" data-nav="exam" onclick="App.goTo('exam')">
+      <span class="nav-ico">📺</span><span>کلاس‌ها</span>
+    </button>
+    <button class="nav-item" data-nav="wrong" onclick="App.goTo('wrong')">
+      <span class="nav-ico">📋</span><span>دفتر من</span>
+    </button>
+    <button class="nav-item" data-nav="chat" onclick="App.goTo('chat')">
+      <span class="nav-ico">🤖</span><span>اتاق مطالعه</span>
+    </button>
+    <button class="nav-item" data-nav="about" onclick="App.goTo('about')">
+      <span class="nav-ico">🪷</span><span>آرامش</span>
+    </button>
+  </nav>
 </div>
 
-<!-- ═══════════ آزمون - انتخاب ═══════════ -->
+<!-- آزمون -->
 <div id="examSection" class="section">
   <div class="container">
     <div class="app-header">
-      <button class="header-btn" onclick="App.goTo('dashboard')">←</button>
-      <div class="header-title">آزمون جدید</div>
-      <button class="header-btn" onclick="App.showHelp('exam')">?</button>
+      <button class="header-btn" onclick="App.goTo('dashboard')">→</button>
+      <div class="header-title">آزمون</div>
+      <button class="header-btn" onclick="App.showHelp('exam')">؟</button>
     </div>
-    <div id="examCategories"></div>
-    <div id="examSubjects" class="hidden"></div>
-    <button class="btn btn-primary hidden" id="startExamBtn" onclick="App.startExam()">شروع آزمون</button>
+    <div class="card">
+      <div id="examCategories"></div>
+      <div id="examSubjects" class="hidden"></div>
+      <button class="btn btn-gold hidden" id="startExamBtn" onclick="App.startExam()">شروع آزمون</button>
+    </div>
   </div>
 </div>
 
-<!-- ═══════════ آزمون - داخل آزمون ═══════════ -->
+<!-- کوییز -->
 <div id="quizSection" class="section">
   <div class="container">
     <div class="app-header">
+      <button class="header-btn" onclick="App.goTo('exam')">→</button>
       <div class="header-title" id="quizCounter">سوال 1 از 10</div>
-      <button class="header-btn" onclick="App.showHelp('quiz')">?</button>
+      <button class="header-btn" onclick="App.showHelp('quiz')">؟</button>
     </div>
-    <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;margin-bottom:20px;">
-      <div id="quizProgress" style="height:100%;width:10%;background:linear-gradient(90deg,#2563EB,#06B6D4);border-radius:3px;transition:0.3s;"></div>
-    </div>
-    <div class="glass-card">
+    <div class="quiz-progress-bar"><div id="quizProgress" style="height:100%;width:10%;background:linear-gradient(90deg,#f5c542,#ffe082);border-radius:3px;transition:0.3s;"></div></div>
+    <div class="card">
       <p id="quizQuestion" style="font-size:16px;font-weight:bold;margin-bottom:20px;"></p>
       <div id="quizOptions"></div>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:16px;">
-      <button class="btn btn-secondary" id="prevBtn" onclick="App.prevQuestion()">قبلی</button>
-      <button class="btn btn-primary" id="nextBtn" onclick="App.nextQuestion()">بعدی</button>
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="btn btn-secondary" id="prevBtn" onclick="App.prevQuestion()">قبلی</button>
+        <button class="btn btn-gold" id="nextBtn" onclick="App.nextQuestion()">بعدی</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ نتیجه آزمون ═══════════ -->
+<!-- کارنامه -->
 <div id="resultSection" class="section">
   <div class="container">
     <div class="app-header">
-      <button class="header-btn" onclick="App.goTo('dashboard')">←</button>
-      <div class="header-title">نتیجه آزمون</div>
-      <button class="header-btn" onclick="App.showHelp('result')">?</button>
+      <button class="header-btn" onclick="App.goTo('dashboard')">→</button>
+      <div class="header-title">کارنامه</div>
+      <button class="header-btn" onclick="App.showHelp('result')">؟</button>
     </div>
-    <div class="glass-card" style="text-align:center;margin-bottom:20px;">
-      <div style="font-size:60px;">🎯</div>
-      <h1 id="resultScore" style="margin-top:12px;color:var(--success);">---</h1>
+    <div class="glass-card gold-border" style="text-align:center;">
+      <h1 id="resultScore" class="gold-text" style="font-size:34px;">---</h1>
       <p class="subtitle" id="resultMessage"></p>
     </div>
-    <div id="resultDetails"></div>
-    <button class="btn btn-primary" onclick="App.goTo('exam')" style="margin-top:20px;">آزمون جدید</button>
+    <div id="resultDetails" style="margin-top:16px;"></div>
   </div>
 </div>
 
-<!-- ═══════════ دفتر اشتباهات ═══════════ -->
+<!-- دفتر اشتباهات -->
 <div id="wrongSection" class="section">
   <div class="container">
     <div class="app-header">
-      <button class="header-btn" onclick="App.goTo('dashboard')">←</button>
+      <button class="header-btn" onclick="App.goTo('dashboard')">→</button>
       <div class="header-title">دفتر اشتباهات</div>
-      <button class="header-btn" onclick="App.showHelp('wrong')">?</button>
+      <button class="header-btn" onclick="App.showHelp('wrong')">؟</button>
     </div>
     <div id="wrongList"></div>
   </div>
 </div>
 
-<!-- ═══════════ دستیار هوشمند ═══════════ -->
-<div id="chatSection" class="section" style="padding-bottom:80px;">
-  <div class="container">
+<!-- دستیار هوشمند -->
+<div id="chatSection" class="section">
+  <div class="container" style="padding-bottom:80px;">
     <div class="app-header">
-      <button class="header-btn" onclick="App.goTo('dashboard')">←</button>
+      <button class="header-btn" onclick="App.goTo('dashboard')">→</button>
       <div class="header-title">دستیار هوشمند</div>
-      <button class="header-btn" onclick="App.showHelp('chat')">?</button>
+      <button class="header-btn" onclick="App.showHelp('chat')">؟</button>
     </div>
-    <div class="chat-messages" id="chatMessages"></div>
-  </div>
-  <div class="chat-input-row">
-    <input type="text" id="chatInput" placeholder="سوال خود را بنویسید..." onkeypress="if(event.key==='Enter')App.sendChat()">
-    <button class="chat-send" onclick="App.sendChat()">➤</button>
+    <div class="card chat-card">
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="سوال خود را بنویسید..." onkeypress="if(event.key==='Enter')App.sendChat()">
+        <button class="btn btn-gold" onclick="App.sendChat()">ارسال</button>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- ═══════════ درباره ما ═══════════ -->
+<!-- درباره ما -->
 <div id="aboutSection" class="section">
   <div class="container">
     <div class="app-header">
-      <button class="header-btn" onclick="App.goTo('dashboard')">←</button>
+      <button class="header-btn" onclick="App.goTo('dashboard')">→</button>
       <div class="header-title">درباره ما</div>
-      <button class="header-btn" onclick="App.showHelp('about')">?</button>
+      <button class="header-btn" onclick="App.showHelp('about')">؟</button>
     </div>
 
-    <div class="glass-card" style="text-align:center;margin-bottom:16px;">
-      <div class="logo-circle"><span>R</span></div>
-      <h1>سوپر اپلیکیشن جامع رتبه</h1>
+    <div class="glass-card gold-border" style="text-align:center;margin-bottom:16px;">
+      <img src="icons/logo.png" alt="رتبه" style="width:72px;height:72px;object-fit:contain;margin:0 auto 10px;display:block;">
+      <h2 class="gold-text">سوپر اپلیکیشن جامع رتبه</h2>
       <p class="subtitle">(حقوق) - نسخه ۲.۰</p>
     </div>
 
     <div class="card">
-      <h3 style="color:var(--accent);margin-bottom:16px;">🤝 شرکای تجاری</h3>
-
-      <div style="background:rgba(37,99,235,0.1);border:1px solid rgba(37,99,235,0.3);border-radius:12px;padding:16px;margin-bottom:12px;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-          <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;">👤</div>
-          <strong style="color:var(--primary);">دکتر سید میلاد حسینی</strong>
-        </div>
-        <p style="font-size:13px;margin-right:46px;">طراح، سازنده، توسعه‌دهنده، برنامه‌نویس و سئوکار</p>
-        <p style="font-size:12px;color:var(--text-muted);margin-right:46px;font-style:italic;">جزو ۱۰ نفر اول دانشگاه</p>
+      <h3 class="gold-text" style="margin-bottom:14px;">🤝 شرکای تجاری</h3>
+      <div class="partner-box">
+        <strong>دکتر سید میلاد حسینی</strong>
+        <p>طراح، سازنده، توسعه‌دهنده، برنامه‌نویس و سئوکار</p>
+        <small>جزو ۱۰ نفر اول دانشگاه</small>
       </div>
-
-      <div style="background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.3);border-radius:12px;padding:16px;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-          <div style="width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;">👤</div>
-          <strong style="color:var(--accent);">دکتر یاسر کریمی مهرآبادی</strong>
-        </div>
-        <p style="font-size:13px;margin-right:46px;">بخش مالی و بازاریابی</p>
-        <p style="font-size:12px;color:var(--text-muted);margin-right:46px;font-style:italic;">دکترای حقوق و حقوق بین‌الملل</p>
+      <div class="partner-box teal">
+        <strong>دکتر یاسر کریمی مهرآبادی</strong>
+        <p>بخش مالی و بازاریابی</p>
+        <small>دکترای حقوق و حقوق بین‌الملل</small>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="color:var(--accent);margin-bottom:16px;">📞 تماس با پشتیبانی</h3>
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.1);">
-        <div style="width:36px;height:36px;border-radius:50%;background:rgba(37,99,235,0.2);display:flex;align-items:center;justify-content:center;">📱</div>
-        <div>
-          <p style="font-size:12px;color:var(--text-muted);">دکتر حسینی</p>
-          <p style="font-family:monospace;font-size:15px;color:var(--primary);font-weight:bold;direction:ltr;" onclick="App.copyToClipboard('09331359586')">09331359586</p>
-        </div>
+      <h3 class="gold-text" style="margin-bottom:14px;">📞 تماس با پشتیبانی</h3>
+      <div class="phone-row" onclick="App.copyToClipboard('09331359586')">
+        <span>📱 دکتر حسینی</span>
+        <b class="ltr gold-text">09331359586</b>
       </div>
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;">
-        <div style="width:36px;height:36px;border-radius:50%;background:rgba(37,99,235,0.2);display:flex;align-items:center;justify-content:center;">📱</div>
-        <div>
-          <p style="font-size:12px;color:var(--text-muted);">دکتر کریمی</p>
-          <p style="font-family:monospace;font-size:15px;color:var(--primary);font-weight:bold;direction:ltr;" onclick="App.copyToClipboard('09123031600')">09123031600</p>
-        </div>
+      <div class="phone-row" onclick="App.copyToClipboard('09123031600')">
+        <span>📱 دکتر کریمی</span>
+        <b class="ltr gold-text">09123031600</b>
       </div>
     </div>
 
     <div class="card" style="text-align:center;">
-      <p style="font-size:12px;color:var(--text-muted);line-height:1.8;">
+      <p style="font-size:12px;color:var(--text-muted);line-height:1.9;">
         شامل ۵ مقصد اختصاصی (وکالت، قضاوت، سردفتری، ارشد، دکتری)<br>
         با بانک ۹۳۹ سوال تفکیک‌شده، آزمون آزمایشی،<br>
         کارنامه تحلیلی، دفتر اشتباهات و دستیار هوشمند
       </p>
-      <p style="font-size:11px;color:var(--text-muted);margin-top:12px;">© ۱۴۰۳ - تمامی حقوق محفوظ است</p>
+      <p style="font-size:11px;color:var(--text-muted);margin-top:10px;">© ۱۴۰۳ - تمامی حقوق محفوظ است</p>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ مودال آپدیت اجباری ═══════════ -->
+<!-- مودال آپدیت -->
 <div id="updateModal" class="tutorial-overlay hidden">
-  <div class="tutorial-box" style="border-color:var(--warning);">
-    <h3 style="color:var(--warning);">🚀 آپدیت جدید موجود است</h3>
+  <div class="tutorial-box">
+    <h3 class="gold-text">به‌روزرسانی جدید</h3>
     <p id="updateMessage">لطفاً برای ادامه، نسخه جدید را نصب کنید.</p>
-    <button class="tutorial-btn" style="background:var(--warning);" onclick="App.openUpdateLink()">📥 دانلود از کانال روبیکا</button>
+    <button class="btn btn-gold" onclick="App.openUpdateLink()">دریافت نسخه جدید</button>
+    <button class="tutorial-btn" onclick="App.hideUpdate()">بعداً</button>
   </div>
 </div>
 
-<!-- ═══════════ مودال راهنما ═══════════ -->
+<!-- مودال راهنما -->
 <div id="helpModal" class="tutorial-overlay hidden">
   <div class="tutorial-box">
-    <h3 id="helpTitle">راهنما</h3>
+    <h3 id="helpTitle" class="gold-text">راهنما</h3>
     <p id="helpText"></p>
     <button class="tutorial-btn" onclick="App.closeHelp()">متوجه شدم</button>
   </div>
 </div>
 
-<!-- ═══════════ مودال اتصال اینترنت ═══════════ -->
+<!-- مودال اینترنت -->
 <div id="noInternetModal" class="tutorial-overlay hidden">
-  <div class="tutorial-box" style="border-color:var(--danger);text-align:center;">
-    <h3 style="color:var(--danger);">🌐 اتصال اینترنت برقرار نیست</h3>
-    <p>برای باز شدن اپلیکیشن، ابتدا اینترنت خود را روشن کنید.</p>
-    <button class="tutorial-btn" style="background:var(--danger);color:white;" onclick="location.reload()">🔄 تلاش مجدد</button>
+  <div class="tutorial-box">
+    <h3 class="gold-text">اتصال اینترنت برقرار نیست</h3>
+    <p>برای بار اول نیاز به اینترنت دارید. پس از بارگذاری، اپلیکیشن کاملاً آفلاین کار می‌کند.</p>
+    <button class="btn btn-gold" onclick="location.reload()">تلاش مجدد</button>
   </div>
 </div>
 
 <script src="app.js"></script>
 <script>
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(e => console.warn("SW failed", e));
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
-
-<!-- کادر نمایش خطا (برای دیباگ) -->
-<div id="errorBox" style="display:none;position:fixed;top:0;left:0;right:0;background:#EF4444;color:white;padding:16px;z-index:99999;font-size:12px;direction:ltr;">
-  <strong>⚠️ Error:</strong> <span id="errorText"></span>
-  <button onclick="document.getElementById('errorBox').style.display='none'" style="float:right;background:white;color:#EF4444;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;">×</button>
-</div>
-<script>
-window.addEventListener('error', function(e) {
-  document.getElementById('errorBox').style.display = 'block';
-  document.getElementById('errorText').textContent = e.message + ' (at line ' + e.lineno + ')';
-});
-window.addEventListener('unhandledrejection', function(e) {
-  document.getElementById('errorBox').style.display = 'block';
-  document.getElementById('errorText').textContent = 'Promise: ' + e.reason;
-});
-</script>
-
 </body>
 </html>

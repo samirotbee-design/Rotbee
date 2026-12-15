@@ -2,7 +2,7 @@
 // Rotbee Service Worker v4 — Cache-First + Multi-CDN
 // ═══════════════════════════════════════════════════════════
 
-const CACHE_NAME = 'rotbee-v4';
+const CACHE_NAME = 'rotbee-v5';
 const CACHE_TIMEOUT = 4000;
 
 // فایل‌های محلی (از همون دامنه PWA)
@@ -15,7 +15,7 @@ const LOCAL_ASSETS = [
   './admin.js',
   './manifest.json',
   './manifest-admin.json',
-  './icons/icon-192.png',
+  './icons/icon-192.png', './icons/logo.png',
   './icons/icon-512.png',
   './icons/icon.svg'
 ];
