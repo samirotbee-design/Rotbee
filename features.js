@@ -208,7 +208,7 @@ window.Features = {
       if(qc[3]) qc[3].onclick = ()=>App.goTo('planner');
       const nv = document.querySelectorAll('.nav-item');
       if(nv[0]) nv[0].onclick = ()=>App.goTo('dashboard');
-      if(nv[1]) nv[1].onclick = ()=>App.goTo('bank');
+      if(nv[1]) nv[1].onclick = ()=>App.goTo('classes');
       if(nv[2]) nv[2].onclick = ()=>App.goTo('wrong');
       if(nv[3]) nv[3].onclick = ()=>App.goTo('studyRoom');
       if(nv[4]) nv[4].onclick = ()=>App.goTo('calm');

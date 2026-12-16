@@ -2,7 +2,7 @@
 // Rotbee Service Worker v4 — Cache-First + Multi-CDN
 // ═══════════════════════════════════════════════════════════
 
-const CACHE_NAME = 'rotbee-v9';
+const CACHE_NAME = 'rotbee-v10';
 const CACHE_TIMEOUT = 4000;
 
 // فایل‌های محلی (از همون دامنه PWA)
