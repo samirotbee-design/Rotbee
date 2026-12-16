@@ -1,0 +1,22 @@
+<div id="lawsSection" class="section">
+  <div class="container">
+    <div class="app-header">
+      <button class="header-btn" onclick="App.goTo('dashboard')">→</button>
+      <div class="header-title">قوانین هوشمند</div>
+      <button class="header-btn" onclick="App.showHelp('laws')">؟</button>
+    </div>
+    <div class="glass-card gold-border">
+      <h3 class="gold-text" style="margin-bottom:10px;">🔍 جستجوی هوشمند در قوانین و سوالات</h3>
+      <div class="laws-tabs">
+        <button class="law-tab active" data-mode="topic" onclick="Laws.setMode('topic', this)">جستجوی موضوعی</button>
+        <button class="law-tab" data-mode="article" onclick="Laws.setMode('article', this)">شماره ماده</button>
+      </div>
+      <div class="laws-search-row">
+        <input type="text" id="lawsInput" placeholder="موضوع یا کلمه کلیدی (مثلاً: خیار)" onkeypress="if(event.key==='Enter')Laws.search()">
+        <button class="btn btn-gold laws-btn" onclick="Laws.search()">جستجو</button>
+      </div>
+      <p id="lawsHint" class="reg-hint" style="margin-top:8px;">مثال: خیار، بیع، اجاره، نکاح، طلاق، ارث و...</p>
+    </div>
+    <div id="lawsResults"></div>
+  </div>
+</div>

@@ -514,7 +514,106 @@
   </div>
 </div>
 
-<script src="store.js"></script><script src="onboarding.js"></script><script src="app.js"></script>
+<script src="store.js"></script><script src="onboarding.js"></script><div id="lawsSection" class="section">
+  <div class="container">
+    <div class="app-header">
+      <button class="header-btn" onclick="App.goTo('dashboard')">→</button>
+      <div class="header-title">قوانین هوشمند</div>
+      <button class="header-btn" onclick="App.showHelp('laws')">؟</button>
+    </div>
+    <div class="glass-card gold-border">
+      <h3 class="gold-text" style="margin-bottom:10px;">🔍 جستجوی هوشمند در قوانین و سوالات</h3>
+      <div class="laws-tabs">
+        <button class="law-tab active" data-mode="topic" onclick="Laws.setMode('topic', this)">جستجوی موضوعی</button>
+        <button class="law-tab" data-mode="article" onclick="Laws.setMode('article', this)">شماره ماده</button>
+      </div>
+      <div class="laws-search-row">
+        <input type="text" id="lawsInput" placeholder="موضوع یا کلمه کلیدی (مثلاً: خیار)" onkeypress="if(event.key==='Enter')Laws.search()">
+        <button class="btn btn-gold laws-btn" onclick="Laws.search()">جستجو</button>
+      </div>
+      <p id="lawsHint" class="reg-hint" style="margin-top:8px;">مثال: خیار، بیع، اجاره، نکاح، طلاق، ارث و...</p>
+    </div>
+    <div id="lawsResults"></div>
+  </div>
+</div>
+<script src="laws.js"></script><!-- گالری/گنجینه -->
+<div id="gallerySection" class="section"><div class="container">
+<div class="app-header"><button class="header-btn" onclick="App.goTo('dashboard')">→</button><div class="header-title">💎 دفتر گنجینه</div><button class="header-btn" onclick="Features.help('gallery')">؟</button></div>
+<div class="glass-card gold-border"><p style="font-size:12.5px;line-height:1.9;color:#cfe0ff;">هر نکته‌ای که از تست‌های درست یاد گرفتی اینجا ذخیره کن.</p>
+<div class="laws-search-row" style="margin-top:10px;"><input id="galleryInput" type="text" placeholder="نکته جدید..."><button class="btn btn-gold laws-btn" onclick="Features.gallery.add()">+</button></div></div>
+<div id="galleryList"></div></div></div>
+
+<!-- برنامه‌ریزی -->
+<div id="plannerSection" class="section"><div class="container">
+<div class="app-header"><button class="header-btn" onclick="App.goTo('dashboard')">→</button><div class="header-title">🗓️ برنامه‌ریزی</div><button class="header-btn" onclick="Features.help('planner')">؟</button></div>
+<div class="glass-card gold-border"><h3 class="gold-text">📝 لیست کارهای امروز</h3>
+<div class="laws-search-row" style="margin-top:10px;"><input id="todoInput" type="text" placeholder="کار جدید..."><button class="btn btn-gold laws-btn" onclick="Features.planner.add()">+</button></div>
+<p id="plannerInfo" style="font-size:12px;color:#9fb0d0;margin-top:8px;">---</p></div>
+<div id="todoList"></div></div></div>
+
+<!-- انگیزشی -->
+<div id="motivationSection" class="section"><div class="container">
+<div class="app-header"><button class="header-btn" onclick="App.goTo('dashboard')">→</button><div class="header-title">🔥 انگیزشی</div><button class="header-btn" onclick="Features.help('motivation')">؟</button></div>
+<div class="glass-card gold-border"><h3 class="gold-text">🙏 شکرگزاری امروز</h3>
+<div class="laws-search-row" style="margin-top:8px;"><input id="gratitudeInput" type="text" placeholder="امروز شکرگزار..."><button class="btn btn-gold laws-btn" onclick="Features.motivation.addGratitude()">+</button></div>
+<div id="gratitudeList" style="margin-top:10px;"></div></div>
+<div class="glass-card"><h3 class="gold-text">✍️ تعهد امروز</h3>
+<textarea id="commitmentInput" rows="3" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;background:rgba(6,13,31,.78);color:#fff;border:1px solid rgba(245,197,66,.35);font-family:inherit;font-size:13px;" placeholder="من متعهد می‌شوم امروز..."></textarea>
+<button class="btn btn-gold" style="margin-top:10px;" onclick="Features.motivation.saveCommitment()">ذخیره</button>
+<p id="commitmentSaved" style="margin-top:8px;font-size:12px;color:var(--success);display:none;">✅ ذخیره شد</p></div></div></div>
+
+<!-- کلاس‌ها -->
+<div id="classesSection" class="section"><div class="container">
+<div class="app-header"><button class="header-btn" onclick="App.goTo('dashboard')">→</button><div class="header-title">📺 کلاس‌ها</div><button class="header-btn" onclick="Features.help('classes')">؟</button></div>
+<div id="classesList"></div></div></div>
+
+<!-- بانک تست -->
+<div id="bankSection" class="section"><div class="container">
+<div class="app-header"><button class="header-btn" onclick="App.goTo('dashboard')">→</button><div class="header-title">📚 بانک تست</div><button class="header-btn" onclick="Features.help('bank')">؟</button></div>
+<div class="glass-card gold-border"><h3 class="gold-text" style="margin-bottom:10px;">دسته را انتخاب کن</h3>
+<div id="bankCats"></div></div></div></div>
+
+<!-- آرامش -->
+<div id="calmSection" class="section"><div class="container">
+<div class="app-header"><button class="header-btn" onclick="App.goTo('dashboard')">→</button><div class="header-title">🪷 آرامش</div><button class="header-btn" onclick="Features.help('calm')">؟</button></div>
+<div class="glass-card gold-border" style="text-align:center"><h3 class="gold-text" style="margin-bottom:8px;">🎵 موزیک فرکانس بالا</h3>
+<p class="reg-hint">برای تمرکز، هوشیاری و خواب</p>
+<div class="calm-freq-grid">
+<button class="calm-btn" onclick="Features.calm.play('alpha')"><span class="calm-ico">🧠</span><span>آلفا</span></button>
+<button class="calm-btn" onclick="Features.calm.play('beta')"><span class="calm-ico">⚡</span><span>بتا</span></button>
+<button class="calm-btn" onclick="Features.calm.play('sleep')"><span class="calm-ico">😴</span><span>خواب</span></button>
+<button class="calm-btn" onclick="Features.calm.stop()"><span class="calm-ico">⏹️</span><span>توقف</span></button>
+</div></div>
+<div class="glass-card gold-border" style="text-align:center;margin-top:14px"><h3 class="gold-text">🧘 مدیتیشن ۴ دقیقه‌ای</h3>
+<p id="meditationText" style="font-size:14px;line-height:2;color:#d7e3ff;min-height:60px;margin:10px 0;">من توانمندم...</p>
+<button id="meditationBtn" class="btn btn-gold" onclick="Features.calm.toggleMed()">شروع مدیتیشن</button></div></div></div>
+
+<!-- اتاق مطالعه -->
+<div id="studyRoomSection" class="section"><div class="container">
+<div class="app-header"><button class="header-btn" onclick="App.goTo('dashboard')">→</button><div class="header-title">🤝 اتاق مطالعه</div><button class="header-btn" onclick="Features.help('studyRoom')">؟</button></div>
+<div class="glass-card gold-border" style="text-align:center"><h3 class="gold-text">🔥 مطالعهٔ زندهٔ گروهی</h3>
+<p id="studyRoomCount" style="font-size:13px;color:#9fb0d0;margin:8px 0;">در حال اتصال...</p>
+<div class="room-timer-wrap"><div class="room-timer" id="roomTimer">۲۵:۰۰</div><p style="font-size:11px;color:#9fb0d0;">تایمر مشترک</p></div>
+<button id="roomBtn" class="btn btn-gold" style="margin-top:14px;" onclick="Features.room.toggle()">پیوستن به اتاق</button></div>
+<div class="glass-card"><h3 class="gold-text">👥 کاربران حاضر</h3><div id="roomUsers"></div></div></div></div>
+
+<!-- پیشرفت -->
+<div id="progressSection" class="section"><div class="container">
+<div class="app-header"><button class="header-btn" onclick="App.goTo('dashboard')">→</button><div class="header-title">📈 پیشرفت</div><button class="header-btn" onclick="Features.help('progress')">؟</button></div>
+<div class="glass-card gold-border"><h3 class="gold-text" style="margin-bottom:10px;">روند مطالعهٔ شما</h3><div id="progressChart"></div></div>
+<div id="progressHistory"></div></div></div>
+
+<!-- مودال الارم -->
+<div id="alarmModal" class="tutorial-overlay hidden"><div class="tutorial-box">
+<h3 class="gold-text">⏰ تنظیم الارم</h3>
+<div class="reg-grid" style="margin-top:12px;">
+<input id="alarmHour" type="text" inputmode="numeric" placeholder="ساعت (0-23)" class="ltr">
+<input id="alarmMinute" type="text" inputmode="numeric" placeholder="دقیقه (0-59)" class="ltr">
+<input id="alarmLabel" type="text" placeholder="عنوان" class="span-2">
+</div>
+<button class="btn btn-gold" style="margin-top:12px;" onclick="Features.alarm.save()">تنظیم</button>
+<button class="tutorial-btn" onclick="Features.alarm.close()">بستن</button></div></div>
+<script src="features.js"></script><script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
