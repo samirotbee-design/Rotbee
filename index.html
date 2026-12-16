@@ -347,7 +347,174 @@
   </div>
 </div>
 
-<script src="app.js"></script>
+<!-- ثبت‌نام فضایی-حقوقی -->
+<div id="registerSection" class="section">
+  <div class="cosmic-bg">
+    <div class="stars-layer"></div>
+    <div class="glow-orbs"></div>
+    <svg class="scales-silhouette" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="gld" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffe082" stop-opacity=".8"/>
+          <stop offset="100%" stop-color="#f5c542" stop-opacity=".2"/>
+        </linearGradient>
+      </defs>
+      <line x1="100" y1="30" x2="100" y2="170" stroke="url(#gld)" stroke-width="2"/>
+      <line x1="40" y1="55" x2="160" y2="55" stroke="url(#gld)" stroke-width="2"/>
+      <line x1="40" y1="55" x2="25" y2="105" stroke="url(#gld)" stroke-width="1.5"/>
+      <line x1="40" y1="55" x2="55" y2="105" stroke="url(#gld)" stroke-width="1.5"/>
+      <path d="M 25 105 Q 40 120 55 105" fill="none" stroke="url(#gld)" stroke-width="2"/>
+      <line x1="160" y1="55" x2="145" y2="105" stroke="url(#gld)" stroke-width="1.5"/>
+      <line x1="160" y1="55" x2="175" y2="105" stroke="url(#gld)" stroke-width="1.5"/>
+      <path d="M 145 105 Q 160 120 175 105" fill="none" stroke="url(#gld)" stroke-width="2"/>
+      <circle cx="100" cy="28" r="5" fill="url(#gld)"/>
+      <rect x="80" y="170" width="40" height="6" rx="2" fill="url(#gld)"/>
+    </svg>
+  </div>
+
+  <div class="container reg-container">
+    <div class="reg-hero">
+      <div class="reg-badge">🪐 سفر علمی شما آغاز شد</div>
+      <h1 class="reg-title">شناسنامهٔ علمی<br><span>رتبه</span></h1>
+      <p class="reg-sub">در فضایی آرام و امن، مسیر موفقیت حقوقی خود را ترسیم کنید. اطلاعات شما فقط روی دستگاهتان ذخیره می‌شود.</p>
+    </div>
+
+    <div class="glass-card reg-card">
+      <div class="reg-step-badge">مرحله ۱ از ۳ · هویت</div>
+      <h3 class="gold-text reg-section-title">📸 چهرهٔ علمی شما</h3>
+      <div class="avatar-upload-row">
+        <img id="regAvatarPreview" src="icons/logo.png" alt="آواتار" class="reg-avatar-preview">
+        <div>
+          <label class="btn btn-gold btn-mini-label">
+            انتخاب عکس
+            <input type="file" accept="image/*" capture="user" style="display:none;" onchange="Onboarding.handlePhoto(this)">
+          </label>
+          <p class="reg-hint">اختیاری · برای پروفایل شما</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card reg-card">
+      <div class="reg-step-badge">مرحله ۲ از ۳ · مشخصات</div>
+      <h3 class="gold-text reg-section-title">🪪 اطلاعات هویتی</h3>
+      <div class="reg-grid">
+        <input id="reg_firstName" type="text" placeholder="نام *">
+        <input id="reg_lastName" type="text" placeholder="نام خانوادگی *">
+        <input id="reg_fatherName" type="text" placeholder="نام پدر">
+        <input id="reg_nationalId" type="text" inputmode="numeric" placeholder="کد ملی (۱۰ رقم) *">
+        <input id="reg_mobile" type="text" inputmode="tel" class="ltr" placeholder="موبایل 09... *">
+        <input id="reg_birthCertNo" type="text" placeholder="شماره شناسنامه">
+        <input id="reg_birthDate" type="text" placeholder="تاریخ تولد (۱۳۸۰/۰۵/۱۲)">
+        <input id="reg_age" type="text" inputmode="numeric" placeholder="سن">
+        <input id="reg_birthPlace" type="text" placeholder="محل تولد">
+        <input id="reg_residence" type="text" placeholder="محل سکونت">
+        <input id="reg_postalCode" type="text" inputmode="numeric" placeholder="کد پستی (۱۰ رقم)">
+        <input id="reg_address" type="text" placeholder="آدرس کامل" class="span-2">
+      </div>
+    </div>
+
+    <div class="glass-card reg-card">
+      <div class="reg-step-badge">مرحله ۳ از ۳ · هدف‌گذاری</div>
+      <h3 class="gold-text reg-section-title">🎓 تحصیل و برنامه</h3>
+      <div class="reg-grid">
+        <input id="reg_lastDegree" type="text" placeholder="آخرین مدرک تحصیلی">
+        <input id="reg_lastGpa" type="text" inputmode="decimal" placeholder="آخرین معدل">
+        <select id="reg_usedSimilar" class="reg-select">
+          <option value="">سابقه اپ مشابه؟</option>
+          <option value="بله">بله</option>
+          <option value="خیر">خیر</option>
+        </select>
+        <select id="reg_prevJamExam" class="reg-select">
+          <option value="">آزمون جامع قبلی؟</option>
+          <option value="بله">بله</option>
+          <option value="خیر">خیر</option>
+        </select>
+        <input id="reg_prevJamCount" type="text" inputmode="numeric" placeholder="چند بار؟">
+        <input id="reg_targetPercent" type="text" inputmode="decimal" placeholder="درصد هدف (۰-۱۰۰) *">
+        <input id="reg_studySessions" type="text" inputmode="numeric" placeholder="چند بار در روز؟ *">
+        <input id="reg_hoursPerSession" type="text" inputmode="decimal" placeholder="هر بار چند ساعت؟ *">
+        <input id="reg_alarmTime" type="text" class="ltr" placeholder="ساعت زنگ (07:30)">
+        <input id="reg_testMinutes" type="text" inputmode="numeric" placeholder="زمان تست (دقیقه)">
+      </div>
+    </div>
+
+    <div id="regError" class="alert-error" style="display:none;"></div>
+
+    <button class="btn btn-gold btn-launch" onclick="Onboarding.submit()">
+      ✨ شروع سفر علمی من
+    </button>
+
+    <p class="reg-footer-note">
+      🔒 تمام اطلاعات شما فقط روی همین دستگاه ذخیره می‌شود و به هیچ سروری ارسال نمی‌گردد.
+    </p>
+  </div>
+</div>
+
+<!-- مودال تحلیل ۶۰ ثانیه‌ای -->
+<div id="analysisOverlay" class="tutorial-overlay hidden">
+  <div class="tutorial-box analysis-box">
+    <div class="analysis-orbit">
+      <div class="orbit-dot"></div>
+      <div class="analysis-spinner"></div>
+    </div>
+    <h3 class="gold-text" style="margin-top:18px;">در حال تحلیل شخصیت درسی شما</h3>
+    <p id="analysisMessage" class="analysis-msg">در حال بررسی اطلاعات...</p>
+    <div class="analysis-bar-wrap"><div id="analysisBar" class="analysis-bar-fill"></div></div>
+    <div id="analysisTimer" class="gold-text" style="font-weight:800;margin-top:12px;font-size:16px;">۶۰ ثانیه</div>
+  </div>
+</div>
+
+<!-- نتیجه تحلیل -->
+<div id="analysisResult" class="section hidden reg-result-screen">
+  <div class="cosmic-bg">
+    <div class="stars-layer"></div>
+    <div class="glow-orbs"></div>
+  </div>
+  <div class="container" style="padding-top:24px;position:relative;z-index:2;">
+    <div class="glass-card gold-border" style="text-align:center;">
+      <div class="reg-badge">🌟 شناسنامهٔ علمی شما</div>
+      <img id="arAvatar" src="icons/logo.png" alt="آواتار" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);margin:12px auto 10px;display:block;box-shadow:0 0 24px rgba(245,197,66,.5);">
+      <h2 id="arName" class="gold-text" style="margin-top:8px;">نام کاربر</h2>
+      <p class="subtitle">تحلیل هوشمند شخصیت درسی</p>
+    </div>
+
+    <div class="glass-card">
+      <h3 class="gold-text" style="margin-bottom:12px;">📊 نمودار پیش‌بینی رشد</h3>
+      <div id="arChart"></div>
+    </div>
+
+    <div class="result-kpi-row">
+      <div class="kpi-box gold">
+        <small>هدف شما</small>
+        <b id="arTarget">۰٪</b>
+      </div>
+      <div class="kpi-box green">
+        <small>پیش‌بینی</small>
+        <b id="arPredict">۰٪</b>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <p style="font-size:13px;line-height:2.2;">
+        ⏰ برنامه روزانه: <b id="arStudy" class="gold-text"></b><br>
+        🏆 رتبه تخمینی: <b id="arRank" class="gold-text"></b>
+      </p>
+    </div>
+
+    <div class="glass-card">
+      <h3 class="gold-text" style="margin-bottom:10px;">💪 نقاط قوت</h3>
+      <p id="arStrengths" style="font-size:13px;line-height:2;color:#d7e3ff;">---</p>
+      <h3 class="gold-text" style="margin:14px 0 10px;">📌 قابل بهبود</h3>
+      <p id="arWeaknesses" style="font-size:13px;line-height:2;color:#d7e3ff;">---</p>
+    </div>
+
+    <button id="arEnterBtn" class="btn btn-gold btn-launch" style="margin-bottom:40px;">
+      🚀 ورود به سفینهٔ رتبه
+    </button>
+  </div>
+</div>
+
+<script src="store.js"></script><script src="onboarding.js"></script><script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

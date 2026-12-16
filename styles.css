@@ -456,3 +456,272 @@ input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba
   .hero-title { font-size: 18px; }
   .qc-label { font-size: 9px; }
 }
+
+/* ─── ثبت‌نام و تحلیل ─── */
+.reg-container { padding-bottom: 40px; }
+.reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.reg-grid .span-2 { grid-column: 1 / -1; }
+.reg-grid input, .reg-select {
+  width: 100%; padding: 11px 10px; border-radius: 11px;
+  background: rgba(6,13,31,.78); color: #fff;
+  border: 1px solid rgba(245,197,66,.3);
+  font-family: inherit; font-size: 12.5px; outline: none;
+}
+.reg-select { color: #cfe0ff; }
+.reg-grid input:focus, .reg-select:focus { border-color: var(--gold); }
+.avatar-upload-row { display: flex; align-items: center; gap: 12px; justify-content: center; }
+.reg-avatar-preview {
+  width: 72px; height: 72px; border-radius: 50%;
+  object-fit: cover; border: 2px solid var(--gold);
+  background: #122451;
+}
+.analysis-spinner {
+  width: 54px; height: 54px; margin: 0 auto; border-radius: 50%;
+  border: 4px solid rgba(245,197,66,.25); border-top-color: var(--gold);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.analysis-bar-wrap {
+  height: 8px; border-radius: 6px; background: rgba(255,255,255,.12);
+  overflow: hidden; margin-top: 12px;
+}
+.analysis-bar-fill {
+  height: 100%; width: 0%; border-radius: 6px;
+  background: linear-gradient(90deg, #f5c542, #ffe082);
+  transition: width .5s linear;
+}
+@media (max-width: 360px) {
+  .reg-grid { grid-template-columns: 1fr; }
+  .reg-grid .span-2 { grid-column: auto; }
+}
+
+/* ═══════════ ثبت‌نام فضایی-حقوقی ═══════════ */
+.cosmic-bg {
+  position: absolute; inset: 0; overflow: hidden; z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 30% 0%, #1a316b 0%, transparent 55%),
+              radial-gradient(ellipse at 80% 100%, #2a1a4a 0%, transparent 50%),
+              linear-gradient(180deg, #060d1f 0%, #0a1730 100%);
+}
+.stars-layer {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, #ffe082 50%, transparent 51%),
+    radial-gradient(1px 1px at 60% 20%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 80% 60%, #ffe082 50%, transparent 51%),
+    radial-gradient(1px 1px at 40% 80%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 15% 55%, #ffe082 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90% 25%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 55% 90%, #ffe082 50%, transparent 51%);
+  animation: starTwinkle 8s ease-in-out infinite alternate;
+  opacity: .7;
+}
+@keyframes starTwinkle {
+  0% { opacity: .5; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.02); }
+}
+.glow-orbs {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 15% 40%, rgba(245,197,66,.15) 0%, transparent 25%),
+    radial-gradient(circle at 85% 70%, rgba(6,182,212,.12) 0%, transparent 30%);
+  animation: orbFloat 12s ease-in-out infinite alternate;
+}
+@keyframes orbFloat {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(-20px, 15px); }
+}
+.scales-silhouette {
+  position: absolute; right: 5%; top: 8%;
+  width: 180px; height: 180px; opacity: .18;
+  filter: blur(0.5px) drop-shadow(0 0 12px rgba(245,197,66,.3));
+  animation: scalesFloat 10s ease-in-out infinite alternate;
+}
+@keyframes scalesFloat {
+  0% { transform: translateY(0) rotate(-1deg); }
+  100% { transform: translateY(-8px) rotate(1deg); }
+}
+.reg-container {
+  position: relative; z-index: 2;
+  padding: 20px 14px 60px;
+  max-width: 480px; margin: 0 auto;
+}
+.reg-hero { text-align: center; margin-bottom: 20px; }
+.reg-badge {
+  display: inline-block;
+  background: rgba(245,197,66,.15);
+  border: 1px solid rgba(245,197,66,.45);
+  color: var(--gold);
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+  margin-bottom: 12px;
+  box-shadow: 0 0 18px rgba(245,197,66,.25);
+}
+.reg-title {
+  font-size: 26px; font-weight: 900; color: #fff;
+  line-height: 1.4; margin-bottom: 10px;
+}
+.reg-title span {
+  background: linear-gradient(135deg, #ffe082, #f5c542, #c9971c);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 34px;
+}
+.reg-sub {
+  font-size: 12.5px; color: #b6c4e0;
+  line-height: 1.9; padding: 0 8px;
+}
+.reg-card {
+  background: linear-gradient(160deg, rgba(19,38,79,.85), rgba(10,22,48,.92));
+  border: 1px solid rgba(245,197,66,.25);
+  border-radius: 18px; padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.4), inset 0 0 18px rgba(245,197,66,.04);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.reg-step-badge {
+  font-size: 10px; color: var(--gold);
+  letter-spacing: 1px; margin-bottom: 8px;
+  font-weight: 700;
+}
+.reg-section-title {
+  font-size: 15px; margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(245,197,66,.18);
+}
+.reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.reg-grid .span-2 { grid-column: 1 / -1; }
+.reg-grid input, .reg-select {
+  width: 100%; padding: 11px 10px; border-radius: 11px;
+  background: rgba(6,13,31,.82); color: #fff;
+  border: 1px solid rgba(245,197,66,.28);
+  font-family: inherit; font-size: 12.5px; outline: none;
+  transition: .2s;
+}
+.reg-select { color: #cfe0ff; }
+.reg-grid input::placeholder { color: #6a7ea8; }
+.reg-grid input:focus, .reg-select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245,197,66,.15);
+}
+.avatar-upload-row {
+  display: flex; align-items: center; gap: 14px;
+  justify-content: flex-start;
+}
+.reg-avatar-preview {
+  width: 72px; height: 72px; border-radius: 50%;
+  object-fit: cover; border: 2px solid var(--gold);
+  background: #122451;
+  box-shadow: 0 0 16px rgba(245,197,66,.35);
+}
+.btn-mini-label {
+  display: inline-block;
+  padding: 9px 16px; width: auto !important;
+  font-size: 12.5px; cursor: pointer;
+}
+.reg-hint {
+  font-size: 10.5px; color: var(--text-muted);
+  margin-top: 6px;
+}
+.btn-launch {
+  margin-top: 8px;
+  padding: 15px;
+  font-size: 15px;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(245,197,66,.45), 0 0 30px rgba(245,197,66,.25);
+  animation: launchPulse 2.5s ease-in-out infinite;
+}
+@keyframes launchPulse {
+  0%, 100% { box-shadow: 0 8px 24px rgba(245,197,66,.45), 0 0 30px rgba(245,197,66,.25); }
+  50% { box-shadow: 0 8px 28px rgba(245,197,66,.65), 0 0 45px rgba(245,197,66,.45); }
+}
+.reg-footer-note {
+  text-align: center; font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 18px; line-height: 1.9;
+}
+
+/* تحلیل ۶۰ ثانیه‌ای */
+.analysis-box { padding: 28px 22px; }
+.analysis-orbit {
+  position: relative; width: 84px; height: 84px;
+  margin: 0 auto;
+}
+.orbit-dot {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(245,197,66,.35);
+  animation: orbitSpin 4s linear infinite;
+}
+.orbit-dot::before {
+  content: ''; position: absolute;
+  top: -4px; left: 50%; transform: translateX(-50%);
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+}
+@keyframes orbitSpin { to { transform: rotate(360deg); } }
+.analysis-spinner {
+  width: 54px; height: 54px; margin: 15px auto 0;
+  border-radius: 50%;
+  border: 4px solid rgba(245,197,66,.25);
+  border-top-color: var(--gold);
+  animation: spin 1s linear infinite;
+}
+.analysis-msg {
+  font-size: 13px; color: #d7e3ff;
+  margin: 12px 0 8px; text-align: center;
+  line-height: 1.8;
+}
+.analysis-bar-wrap {
+  height: 8px; border-radius: 6px;
+  background: rgba(255,255,255,.1);
+  overflow: hidden; margin-top: 12px;
+}
+.analysis-bar-fill {
+  height: 100%; width: 0%; border-radius: 6px;
+  background: linear-gradient(90deg, #f5c542, #ffe082, #f5c542);
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+  transition: width .5s linear;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* نتیجه تحلیل */
+.reg-result-screen { position: relative; overflow-y: auto; }
+.result-kpi-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 14px;
+}
+.kpi-box {
+  border-radius: 14px; padding: 14px 8px;
+  text-align: center;
+  border: 1px solid;
+}
+.kpi-box.gold {
+  background: rgba(245,197,66,.1);
+  border-color: rgba(245,197,66,.45);
+}
+.kpi-box.green {
+  background: rgba(52,211,153,.08);
+  border-color: rgba(52,211,153,.45);
+}
+.kpi-box small {
+  display: block; font-size: 11px;
+  color: var(--text-muted); margin-bottom: 4px;
+}
+.kpi-box b { font-size: 22px; font-weight: 900; }
+.kpi-box.gold b { color: var(--gold); }
+.kpi-box.green b { color: #34d399; }
+
+@media (max-width: 360px) {
+  .reg-grid { grid-template-columns: 1fr; }
+  .reg-grid .span-2 { grid-column: auto; }
+  .scales-silhouette { width: 130px; height: 130px; }
+  .reg-title { font-size: 22px; }
+  .reg-title span { font-size: 28px; }
+}
