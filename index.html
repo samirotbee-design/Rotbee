@@ -617,11 +617,11 @@
 </div>
 <button class="btn btn-gold" style="margin-top:12px;" onclick="Features.alarm.save()">تنظیم</button>
 <button class="tutorial-btn" onclick="Features.alarm.close()">بستن</button></div></div>
-<script src="features.js"></script><script src="app.js"></script>
+<script src="features.js"></script><script src="mydash.js"></script><script src="app.js"></script>
 <script>
 /* ═══ Auto-Update Engine (iOS + Android) ═══ */
 (function() {
-  var APP_BUILD = 'v2.8.0-20261217';
+  var APP_BUILD = 'v2.9.0-20261218';
   var reloading = false;
 
   function forceReload() {
@@ -697,5 +697,28 @@
   });
 })();
 </script>
+
+<div id="myDashboardSection" class="section">
+  <div class="container">
+    <div class="app-header">
+      <button class="header-btn" onclick="App.goTo('dashboard')">→</button>
+      <div class="header-title">👤 داشبورد من</div>
+      <button class="header-btn" onclick="App.goTo('help')">؟</button>
+    </div>
+    <div id="mydashContent"></div>
+  </div>
+</div>
+
+<div id="helpSection" class="section">
+  <div class="container">
+    <div class="app-header">
+      <button class="header-btn" onclick="App.goTo('dashboard')">→</button>
+      <div class="header-title">❓ راهنمای کامل</div>
+      <button class="header-btn" onclick="App.goTo('dashboard')">✕</button>
+    </div>
+    <div id="helpContent"></div>
+  </div>
+</div>
+
 </body>
 </html>
