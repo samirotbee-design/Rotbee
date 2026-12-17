@@ -245,7 +245,7 @@
       const box = document.getElementById('analysisResult');
       if (!box) return;
 
-      box.classList.remove('hidden');
+      box.classList.remove('hidden'); box.classList.add('active');
       document.getElementById('arAvatar').src = profile.avatar || 'icons/logo.png';
       document.getElementById('arName').textContent = profile.firstName + ' ' + profile.lastName;
       document.getElementById('arTarget').textContent = toFa(profile.targetPercent) + '٪';
@@ -272,7 +272,7 @@
       const enterBtn = document.getElementById('arEnterBtn');
       if (enterBtn) {
         enterBtn.onclick = () => {
-          box.classList.add('hidden');
+          box.classList.add('hidden'); box.classList.remove('active');
           const saved = localStorage.getItem('rotbee_user');
           if (saved) {
             try {
