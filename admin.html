@@ -19,8 +19,11 @@
   .field:focus { outline: none; border-color: #22d3ee; }
   .btn { display: block; width: 100%; padding: 12px; margin: 8px 0; background: linear-gradient(135deg, #22d3ee, #06b6d4); color: #000; border: none; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: bold; cursor: pointer; }
   .btn:active { transform: scale(.98); }
+  .btn-free { background: linear-gradient(135deg, #a78bfa, #8b5cf6); color: #fff; }
   .chip { display: inline-block; padding: 8px 14px; margin: 4px 3px; background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(6,182,212,.4); border-radius: 20px; cursor: pointer; font-family: inherit; font-size: 13px; }
   .chip.sel { background: linear-gradient(135deg, #22d3ee, #06b6d4); color: #000; font-weight: bold; }
+  .chip-free { border-color: rgba(167,139,250,.6); }
+  .chip-free.sel { background: linear-gradient(135deg, #a78bfa, #8b5cf6); color: #fff; }
   .code { background: #000; padding: 16px; border-radius: 12px; text-align: center; font-family: monospace; font-size: 15px; color: #22d3ee; border: 1px solid rgba(6,182,212,.4); margin: 12px 0; letter-spacing: 1.5px; word-break: break-all; }
   .err { color: #f87171; background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.4); padding: 10px; border-radius: 8px; margin: 8px 0; font-size: 13px; }
   .hide { display: none !important; }
@@ -36,9 +39,9 @@
   .b-c { color: #22d3ee; border-color: rgba(34,211,238,.4); background: rgba(34,211,238,.2); }
   .b-y { color: #fbbf24; border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.2); }
   .b-r { color: #f87171; border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.2); }
-  .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .row-top h2 { margin: 0; }
-  .row-top .b-c { padding: 6px 10px; font-size: 11px; }
+  .b-p { color: #a78bfa; border-color: rgba(167,139,250,.5); background: rgba(167,139,250,.2); }
+  .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 6px; }
+  .row-top h2 { margin: 0; font-size: 13px; }
   .empty { text-align: center; color: #6a7ea8; font-size: 12px; padding: 20px; }
 </style>
 </head>
@@ -60,7 +63,7 @@
   <div id="mainPanel" class="hide">
     <div class="box">
       <h2>🎫 تولید کد اشتراک</h2>
-      <input id="deviceIdInput" class="field" placeholder="Device ID (۸ کاراکتر)" maxlength="8" style="text-align:center;letter-spacing:3px;font-family:monospace;">
+      <input id="deviceIdInput" class="field" placeholder="Device ID (۸ کاراکتر)" maxlength="8" style="text-align:center;letter-spacing:3px;font-family:monospace;text-transform:uppercase;">
       <p class="lbl">نوع پلن:</p>
       <div id="planChips">
         <button class="chip sel" data-plan="N" onclick="Admin.selectPlan('N',this)">عادی</button>
@@ -69,6 +72,7 @@
       </div>
       <p class="lbl">مدت:</p>
       <div id="daysChips">
+        <button class="chip chip-free" data-days="1" onclick="Admin.selectDays(1,this)">🎁 ۲۴ ساعت رایگان</button>
         <button class="chip" data-days="30" onclick="Admin.selectDays(30,this)">۳۰ روز</button>
         <button class="chip" data-days="90" onclick="Admin.selectDays(90,this)">۹۰ روز</button>
         <button class="chip" data-days="180" onclick="Admin.selectDays(180,this)">۱۸۰ روز</button>
@@ -76,13 +80,17 @@
       </div>
       <div id="genErr" class="err hide"></div>
       <button class="btn" onclick="Admin.generateCode()">تولید کد</button>
+      <button class="btn btn-free" onclick="Admin.quickFree24()">🎁 کد ۲۴ ساعته رایگان فوری</button>
       <div id="codeBox" class="code hide"></div>
     </div>
 
     <div class="box">
       <div class="row-top">
         <h2>👥 مشترکین (<span id="subsCount">۰</span>)</h2>
-        <button class="b-sm b-c" onclick="Admin.refreshSubs()">🔄 بروزرسانی</button>
+        <div>
+          <button class="b-sm b-c" onclick="Admin.refreshSubs()">🔄</button>
+          <button class="b-sm b-r" onclick="Admin.resetAll()">🗑 ریست تست</button>
+        </div>
       </div>
       <div id="subsList"></div>
     </div>
@@ -139,6 +147,18 @@
       box.classList.remove('hide');
       try { navigator.clipboard.writeText(code); } catch(e) {}
     },
+    quickFree24: function() {
+      var id = document.getElementById('deviceIdInput').value.trim().toUpperCase();
+      var err = document.getElementById('genErr');
+      var box = document.getElementById('codeBox');
+      err.classList.add('hide'); box.classList.add('hide');
+      if (id.length !== 8) { err.textContent = 'Device ID را وارد کنید'; err.classList.remove('hide'); return; }
+      if (!/^[A-F0-9]{8}$/.test(id)) { err.textContent = 'فقط A-F و 0-9'; err.classList.remove('hide'); return; }
+      var code = 'RTB-N-1-' + id.slice(0,4) + '-' + id.slice(4,8);
+      box.textContent = '🎁 کد ۲۴ ساعته: ' + code;
+      box.classList.remove('hide');
+      try { navigator.clipboard.writeText(code); } catch(e) {}
+    },
     refreshSubs: function() {
       var subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
       var list = document.getElementById('subsList');
@@ -151,29 +171,34 @@
         var s = subs[i];
         var st = s.status || 'pending';
         var badge = st === 'active' ? '🟢 فعال' : st === 'free24' ? '🎁 رایگان ۲۴س' : st === 'disabled' ? '🔴 غیرفعال' : '⏳ در انتظار';
-        var color = st === 'active' ? '#34d399' : st === 'free24' ? '#22d3ee' : st === 'disabled' ? '#f87171' : '#fbbf24';
+        var color = st === 'active' ? '#34d399' : st === 'free24' ? '#a78bfa' : st === 'disabled' ? '#f87171' : '#fbbf24';
         html += '<div class="item"><div class="item-top"><div class="item-info">'
           + '<div class="item-name">' + (s.firstName||'') + ' ' + (s.lastName||'') + ' <span style="color:'+color+';font-size:10px;margin-right:6px;">'+badge+'</span></div>'
           + '<div class="item-d">📱 ' + (s.mobile||'-') + ' &nbsp; 🪪 ' + (s.nationalId||'-') + '</div>'
-          + '<div class="item-d">🔑 <code style="color:#22d3ee;">' + (s.deviceId||'-') + '</code></div>'
+          + '<div class="item-d">🔑 <code style="color:#22d3ee;cursor:pointer;" onclick="Admin.copyId(\'' + (s.deviceId||'') + '\')">' + (s.deviceId||'-') + '</code> (کلیک = کپی)</div>'
           + '<div class="item-d">🎂 ' + (s.birthDate||'-') + ' &nbsp; 🎓 ' + (s.lastDegree||'-') + '</div>'
-          + '<div class="item-d">📍 ' + (s.residence||'-') + '</div>'
+          + '<div class="item-d">📍 ' + (s.residence||'-') + ' &nbsp; ' + (s.address||'').slice(0,30) + '</div>'
           + '<div class="item-d" style="font-size:10px;color:#6a7ea8;">🕐 ثبت‌نام: ' + faDate(s.registeredAt) + '</div>'
           + '</div><div class="item-act">'
           + '<button class="b-sm b-g" onclick="Admin.activateSub(' + i + ')">✅ فعال</button>'
-          + '<button class="b-sm b-c" onclick="Admin.free24(' + i + ')">🎁 ۲۴س</button>'
+          + '<button class="b-sm b-p" onclick="Admin.free24(' + i + ')">🎁 ۲۴س</button>'
           + '<button class="b-sm b-y" onclick="Admin.disableSub(' + i + ')">⏸ غیرفعال</button>'
           + '<button class="b-sm b-r" onclick="Admin.deleteSub(' + i + ')">🗑 حذف</button>'
           + '</div></div></div>';
       }
       list.innerHTML = html;
     },
+    copyId: function(id) {
+      if (!id) return;
+      try { navigator.clipboard.writeText(id); alert('✅ Device ID کپی شد: ' + id); } catch(e) {}
+      document.getElementById('deviceIdInput').value = id;
+    },
     activateSub: function(i) {
       var subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
       if (!subs[i]) return;
       subs[i].status = 'active';
       localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
-      alert('✅ «' + (subs[i].firstName||'') + '» فعال شد.\n\nکد اشتراک رو براش بساز و بفرست.');
+      alert('✅ «' + (subs[i].firstName||'') + '» فعال شد.');
       this.refreshSubs();
     },
     free24: function(i) {
@@ -183,7 +208,7 @@
       subs[i].free24Expiry = Date.now() + 24*60*60*1000;
       localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
       var code = 'RTB-N-1-' + subs[i].deviceId.substring(0,4) + '-' + subs[i].deviceId.substring(4,8);
-      alert('🎁 اشتراک ۲۴ساعته رایگان برای «' + (subs[i].firstName||'') + '»:\n\n' + code + '\n\nاین کد رو براش بفرست.');
+      alert('🎁 کد ۲۴ ساعته رایگان برای «' + (subs[i].firstName||'') + '»:\n\n' + code);
       this.refreshSubs();
     },
     disableSub: function(i) {
@@ -200,13 +225,24 @@
       subs.splice(i, 1);
       localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
       this.refreshSubs();
+    },
+    resetAll: function() {
+      if (!confirm('⚠️ این کار تمام داده‌های کاربر و مشترکین را پاک می‌کند!\n\nادامه؟')) return;
+      if (!confirm('⚠️ مطمئنی؟ بعد از این، کاربر باید از اول ثبت‌نام کند.')) return;
+      var toRemove = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && (k.indexOf('rotbee_') === 0 || k.indexOf('rotbee_v2_') === 0)) toRemove.push(k);
+      }
+      for (var j = 0; j < toRemove.length; j++) localStorage.removeItem(toRemove[j]);
+      try { indexedDB.deleteDatabase('rotbee_v2'); } catch(e) {}
+      alert('✅ همه داده‌ها پاک شد.\n\nحالا کاربر می‌تواند از اول ثبت‌نام کند.');
+      setTimeout(function() { location.reload(); }, 800);
     }
   };
 
   window.addEventListener('load', function(){
-    if (localStorage.getItem('rotbee_admin_logged') === '1') {
-      Admin.showPanel();
-    }
+    if (localStorage.getItem('rotbee_admin_logged') === '1') Admin.showPanel();
   });
 })();
 </script>

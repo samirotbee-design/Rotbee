@@ -160,6 +160,7 @@
       };
 
       await Store.set('profile', profile);
+      try { localStorage.removeItem('rotbee_user'); } catch(e) {}
 
       // ═══ ثبت در لیست مشترکین (برای پنل ادمین) ═══
       try {

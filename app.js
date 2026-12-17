@@ -17,6 +17,14 @@ const App = {
     const devEl = document.getElementById('deviceIdDisplay');
     if (devEl) devEl.textContent = this.deviceId;
 
+    // ═══ چک ثبت‌نام (اجباری) ═══
+    if (window.Onboarding && typeof Onboarding.check === 'function') {
+      try {
+        const registered = await Onboarding.check();
+        if (!registered) return;
+      } catch(e) { console.warn('Onboarding check failed', e); }
+    }
+
     // ۱. لود سوالات از IndexedDB (سریع‌ترین)
     try { this.questions = await this.loadFromIndexedDB('questions') || []; } catch(e) {}
 
@@ -167,6 +175,27 @@ const App = {
 
   // ─── لاگین ───
   login() {
+    // ═══ چک ثبت‌نام (اجباری) ═══
+    try {
+      const profileRaw = localStorage.getItem('rotbee_v2_profile');
+      let registered = false;
+      if (profileRaw) {
+        const p = JSON.parse(profileRaw);
+        registered = p && p.completed;
+      }
+      if (!registered) {
+        const errorEl = document.getElementById('loginError');
+        errorEl.textContent = 'ابتدا باید ثبت‌نام را تکمیل کنید.';
+        errorEl.style.display = 'block';
+        if (window.Onboarding) {
+          document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+          const regEl = document.getElementById('registerSection');
+          if (regEl) regEl.classList.add('active');
+        }
+        return;
+      }
+    } catch(e) {}
+
     const code = document.getElementById('loginCode').value.trim().toUpperCase();
     const errorEl = document.getElementById('loginError');
     errorEl.style.display = 'none';
