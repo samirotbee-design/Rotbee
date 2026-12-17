@@ -785,3 +785,27 @@ input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba
 .help-item-title { color:var(--gold); font-size:14px; font-weight:800; margin:0; }
 .help-item-text { font-size:12.5px; line-height:2; color:#d7e3ff; margin:0; }
 .help-header-btn { font-size:15px !important; font-weight:900; }
+
+/* ═══ جلوگیری از انتخاب متن غیرضروری (iOS + Android) ═══ */
+body { 
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, select,
+[contenteditable="true"],
+.selectable,
+b.ltr,
+code,
+.gold-text,
+.info-row b,
+.phone-row b,
+#deviceIdDisplay,
+#loginCode,
+#chatInput,
+#chatMessages,
+.chat-msg {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
