@@ -58,6 +58,38 @@
 
   window.Onboarding = {
     async check() {
+      // ═══ Auto-reset check (based on version.json reset_before) ═══
+      try {
+        const vRes = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (vRes.ok) {
+          const vData = await vRes.json();
+          if (vData.reset_before) {
+            const p = await Store.get('profile');
+            if (p && p.createdAt && p.createdAt < vData.reset_before) {
+              console.log('🔄 Auto-reset: profile older than reset_before');
+              const keys = [];
+              for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.indexOf('rotbee_') === 0) keys.push(k);
+              }
+              keys.forEach(k => localStorage.removeItem(k));
+              await new Promise((resolve) => {
+                try {
+                  const req = indexedDB.deleteDatabase('rotbee_v2');
+                  req.onsuccess = resolve;
+                  req.onerror = resolve;
+                  req.onblocked = resolve;
+                  setTimeout(resolve, 1500);
+                } catch(e) { resolve(); }
+              });
+              console.log('✅ Auto-reset done, reloading...');
+              location.reload();
+              return false;
+            }
+          }
+        }
+      } catch(e) { console.warn('Auto-reset check failed:', e); }
+
       const p = await Store.get('profile');
       if (!p || !p.completed) { showRegister(); return false; }
       return true;
@@ -161,6 +193,22 @@
 
       await Store.set('profile', profile);
       try { localStorage.removeItem('rotbee_user'); } catch(e) {}
+
+      // ═══ Pre-load questions (برای استفاده بعد از ثبت‌نام) ═══
+      try {
+        if (window.App && (!App.questions || App.questions.length === 0)) {
+          if (App.loadFromIndexedDB) {
+            App.questions = await App.loadFromIndexedDB('questions') || [];
+          }
+          if (App.questions.length === 0 && App.fetchQuestionsFromCDN) {
+            App.questions = await App.fetchQuestionsFromCDN() || [];
+            if (App.questions.length > 0 && App.saveToIndexedDB) {
+              await App.saveToIndexedDB('questions', App.questions);
+            }
+          }
+          if (App.buildSearchIndex) App.buildSearchIndex();
+        }
+      } catch(e) { console.warn('Pre-load failed:', e); }
 
       // ═══ ثبت در لیست مشترکین (برای پنل ادمین) ═══
       try {
