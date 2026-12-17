@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rotbee-v13';
+const CACHE_NAME = 'rotbee-v14';
 const LOCAL_ASSETS = [
   './', './index.html', './admin.html', './styles.css',
   './app.js', './admin.js', './manifest.json', './manifest-admin.json',
@@ -43,7 +43,7 @@ self.addEventListener('fetch', e => {
 
   if (isNetworkFirst) {
     e.respondWith(
-      fetch(e.request).then(res => {
+      fetch(e.request, { cache: 'no-store' }).then(res => {
         if (res && res.status === 200) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then(c => c.put(e.request, clone)).catch(()=>{});

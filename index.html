@@ -619,24 +619,83 @@
 <button class="tutorial-btn" onclick="Features.alarm.close()">بستن</button></div></div>
 <script src="features.js"></script><script src="app.js"></script>
 <script>
-if ('serviceWorker' in navigator) {
-  let reloading = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
+/* ═══ Auto-Update Engine (iOS + Android) ═══ */
+(function() {
+  var APP_BUILD = 'v2.8.0-20261217';
+  var reloading = false;
+
+  function forceReload() {
     if (reloading) return;
     reloading = true;
-    setTimeout(() => location.reload(), 400);
-  });
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
-      .then(reg => {
-        setInterval(() => reg.update().catch(()=>{}), 30000);
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) reg.update().catch(()=>{});
+    try { localStorage.setItem('rotbee_reload_ts', String(Date.now())); } catch(e){}
+    setTimeout(function(){ location.reload(); }, 300);
+  }
+
+  function clearAllCaches() {
+    try {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function(rs){
+          rs.forEach(function(r){ r.unregister(); });
         });
-      })
-      .catch(()=>{});
+      }
+      if ('caches' in window) {
+        caches.keys().then(function(ks){
+          ks.forEach(function(k){ caches.delete(k); });
+        });
+      }
+    } catch(e){}
+  }
+
+  function checkBuild() {
+    return fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if (!d || !d.build_id) return;
+        if (d.build_id !== APP_BUILD) {
+          console.log('🔄 نسخه جدید پیدا شد:', d.build_id, '->', APP_BUILD);
+          clearAllCaches();
+          forceReload();
+        }
+      }).catch(function(){});
+  }
+
+  // ۱) ثبت SW
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (!reloading) {
+        console.log('🔄 SW جدید فعال شد - رفرش');
+        forceReload();
+      }
+    });
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+        .then(function(reg){
+          try { reg.update(); } catch(e){}
+          setInterval(function(){ try { reg.update(); } catch(e){} }, 20000);
+          document.addEventListener('visibilitychange', function(){
+            if (!document.hidden) { try { reg.update(); } catch(e){} checkBuild(); }
+          });
+        }).catch(function(){});
+    });
+  }
+
+  // ۲) چک نسخه از version.json (مطمئن‌ترین برای iOS)
+  setTimeout(checkBuild, 2000);
+  setInterval(checkBuild, 20000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) checkBuild(); });
+  window.addEventListener('focus', checkBuild);
+  window.addEventListener('pageshow', function(e){ if (e.persisted) checkBuild(); });
+  window.addEventListener('online', checkBuild);
+
+  // ۳) iOS BFCache: هر بار اپ از حالت suspend برگرده
+  var lastHidden = 0;
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) { lastHidden = Date.now(); }
+    else if (lastHidden && Date.now() - lastHidden > 60000) {
+      checkBuild();
+    }
   });
-}
+})();
 </script>
 </body>
 </html>
