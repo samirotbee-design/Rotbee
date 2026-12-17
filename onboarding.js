@@ -1,4 +1,4 @@
-// ═══════════ Rotbee Onboarding & 60s Analysis ═══════════
+// ═══════════ Rotbee Onboarding v3 — تاریخ و کد ملی اصلاح‌شده ═══════════
 (function () {
   const FIELDS = [
     'firstName','lastName','fatherName','nationalId','mobile','birthCertNo',
@@ -7,8 +7,44 @@
     'targetPercent','studySessions','hoursPerSession','alarmTime','testMinutes'
   ];
 
+  // تبدیل اعداد فارسی/عربی به انگلیسی
+  function toEnDigits(s) {
+    if (!s) return '';
+    return String(s)
+      .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[^0-9]/g, '');
+  }
+
   function toFa(n) {
     return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+
+  // اصلاح خودکار تاریخ تولد: 1376/11/12 یا 1376-11-12 یا 13761112 → 1376/11/12
+  function normalizeDate(val) {
+    let s = String(val || '')
+      .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[-\.]/g, '/')
+      .replace(/\s+/g, '');
+    // 8 رقمی خالص → YYYY/MM/DD
+    if (/^\d{8}$/.test(s)) {
+      s = s.slice(0,4) + '/' + s.slice(4,6) + '/' + s.slice(6,8);
+    }
+    // حذف / اضافی و تراز کردن
+    const parts = s.split('/').filter(Boolean);
+    if (parts.length === 3) {
+      let y = parseInt(parts[0], 10);
+      let m = parseInt(parts[1], 10);
+      let d = parseInt(parts[2], 10);
+      // اگر سال 4 رقمی نبود و 2 رقمی بود
+      if (y < 100) y += 1300;
+      // اگر ماه/روز 1 رقمی بود → 2 رقمی
+      m = String(m).padStart(2, '0');
+      d = String(d).padStart(2, '0');
+      s = y + '/' + m + '/' + d;
+    }
+    return s;
   }
 
   function showRegister() {
@@ -23,10 +59,7 @@
   window.Onboarding = {
     async check() {
       const p = await Store.get('profile');
-      if (!p || !p.completed) {
-        showRegister();
-        return false;
-      }
+      if (!p || !p.completed) { showRegister(); return false; }
       return true;
     },
 
@@ -65,23 +98,54 @@
         data[f] = el ? el.value.trim() : '';
       }
 
+      // اصلاح خودکار فرمت‌ها
+      data.nationalId = toEnDigits(data.nationalId);
+      data.mobile = toEnDigits(data.mobile);
+      data.postalCode = toEnDigits(data.postalCode);
+      data.birthCertNo = toEnDigits(data.birthCertNo);
+      data.age = toEnDigits(data.age);
+      data.prevJamCount = toEnDigits(data.prevJamCount);
+      data.targetPercent = toEnDigits(data.targetPercent);
+      data.studySessions = toEnDigits(data.studySessions);
+      data.hoursPerSession = toEnDigits(data.hoursPerSession);
+      data.testMinutes = toEnDigits(data.testMinutes);
+      data.birthDate = normalizeDate(data.birthDate);
+      // برگردوندن به input
+      const setVal = (k, v) => { const el = document.getElementById('reg_' + k); if (el) el.value = v; };
+      setVal('nationalId', data.nationalId);
+      setVal('mobile', data.mobile);
+      setVal('postalCode', data.postalCode);
+      setVal('birthDate', data.birthDate);
+      setVal('birthCertNo', data.birthCertNo);
+
       const required = ['firstName','lastName','nationalId','mobile','birthDate','targetPercent','studySessions','hoursPerSession'];
+      const labels = {
+        firstName:'نام', lastName:'نام خانوادگی', nationalId:'کد ملی', mobile:'شماره موبایل',
+        birthDate:'تاریخ تولد', targetPercent:'درصد هدف', studySessions:'تعداد جلسات مطالعه', hoursPerSession:'ساعت هر جلسه'
+      };
       for (const r of required) {
-        if (!data[r]) {
-          return this._err('لطفاً فیلد «' + r + '» را کامل کنید.');
-        }
+        if (!data[r]) return this._err('لطفاً «' + labels[r] + '» را کامل کنید.');
       }
 
-      if (!/^\d{10}$/.test(data.nationalId)) return this._err('کد ملی باید دقیقاً ۱۰ رقم باشد.');
+      if (!/^\d{10}$/.test(data.nationalId)) return this._err('کد ملی باید دقیقاً ۱۰ رقم انگلیسی باشد.');
       if (!/^09\d{9}$/.test(data.mobile)) return this._err('شماره موبایل باید با 09 شروع شده و ۱۱ رقم باشد.');
       if (data.postalCode && !/^\d{10}$/.test(data.postalCode)) return this._err('کد پستی باید ۱۰ رقم باشد.');
+
+      // اعتبارسنجی تاریخ تولد
+      if (!/^\d{4}\/\d{2}\/\d{2}$/.test(data.birthDate)) {
+        return this._err('تاریخ تولد باید به فرمت ۱۳۷۶/۱۱/۱۲ باشد.');
+      }
+      const [by, bm, bd] = data.birthDate.split('/').map(n => parseInt(n, 10));
+      if (by < 1300 || by > 1420 || bm < 1 || bm > 12 || bd < 1 || bd > 31) {
+        return this._err('تاریخ تولد نامعتبر است. سال باید ۱۳۰۰ تا ۱۴۲۰ باشد.');
+      }
 
       const target = parseFloat(data.targetPercent);
       if (isNaN(target) || target < 0 || target > 100) return this._err('درصد هدف باید بین ۰ تا ۱۰۰ باشد.');
 
-      const sessions = parseInt(data.studySessions);
+      const sessions = parseInt(data.studySessions, 10);
       const hours = parseFloat(data.hoursPerSession);
-      const testMin = parseInt(data.testMinutes) || 20;
+      const testMin = parseInt(data.testMinutes, 10) || 20;
 
       const profile = {
         ...data,
@@ -97,7 +161,38 @@
 
       await Store.set('profile', profile);
 
-      // شروع تحلیل ۶۰ ثانیه‌ای
+      // ═══ ثبت در لیست مشترکین (برای پنل ادمین) ═══
+      try {
+        const subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
+        const deviceId = (window.App && App.deviceId) || localStorage.getItem('rotbee_device_id') || '?';
+        const idx = subs.findIndex(s => s.deviceId === deviceId);
+        const sub = {
+          deviceId,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          fatherName: data.fatherName,
+          nationalId: data.nationalId,
+          mobile: data.mobile,
+          birthDate: data.birthDate,
+          age: data.age,
+          birthPlace: data.birthPlace,
+          residence: data.residence,
+          postalCode: data.postalCode,
+          address: data.address,
+          lastDegree: data.lastDegree,
+          lastGpa: data.lastGpa,
+          targetPercent: target,
+          usedSimilar: data.usedSimilar,
+          prevJamExam: data.prevJamExam,
+          prevJamCount: data.prevJamCount,
+          registeredAt: Date.now(),
+          status: 'pending'
+        };
+        if (idx >= 0) subs[idx] = { ...subs[idx], ...sub, registeredAt: subs[idx].registeredAt || Date.now() };
+        else subs.push(sub);
+        localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
+      } catch(e) {}
+
       this.runAnalysis(profile);
     },
 
@@ -135,12 +230,7 @@
         if (timeEl) timeEl.textContent = toFa(left) + ' ثانیه';
         if (barEl) barEl.style.width = Math.round((elapsed / total) * 100) + '%';
         if (msgEl) msgEl.textContent = steps[Math.min(steps.length - 1, Math.floor(elapsed / 10))];
-
-        if (left <= 0) {
-          clearInterval(iv);
-          this.showAnalysisResult(profile);
-          return;
-        }
+        if (left <= 0) { clearInterval(iv); this.showAnalysisResult(profile); return; }
         left--;
       };
       tick();
@@ -165,7 +255,6 @@
       document.getElementById('arStrengths').textContent = result.strengths.join(' • ');
       document.getElementById('arWeaknesses').textContent = result.weaknesses.join(' • ');
 
-      // نمودار رشد SVG ساده
       const chart = document.getElementById('arChart');
       if (chart) {
         const pct = Math.max(10, Math.min(100, result.predict));
@@ -184,7 +273,6 @@
       if (enterBtn) {
         enterBtn.onclick = () => {
           box.classList.add('hidden');
-          // بررسی لاگین/اشتراک: اگر کاربر قبلاً لاگین کرده برود داشبورد، وگرنه صفحه ورود کد اشتراک
           const saved = localStorage.getItem('rotbee_user');
           if (saved) {
             try {

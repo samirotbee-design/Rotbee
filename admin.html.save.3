@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4C1D95">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rotbee Admin">
+<title>پنل مدیریت Rotbee</title>
+<link rel="manifest" href="manifest-admin.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════ صفحه ورود ادمین ═══════════ -->
+<div id="loginAdminSection" class="section active">
+  <div class="container">
+    <div style="padding-top:60px;">
+      <div class="glass-card">
+        <div class="logo-circle" style="background:linear-gradient(135deg,#7C3AED,#4C1D95);">
+          <span>🔐</span>
+        </div>
+        <h1>پنل مدیریت ارشد</h1>
+        <p class="subtitle">ورود به سیستم مدیریت Rotbee</p>
+
+        <div class="form-group">
+          <label class="form-label">نام کاربری</label>
+          <input type="text" id="adminUser" class="ltr" value="Kamran.K2K" placeholder="نام کاربری">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="passLabel">رمز عبور</label>
+          <input type="password" id="adminPass" class="ltr" placeholder="رمز عبور">
+        </div>
+
+        <div id="adminLoginError" class="alert-error" style="display:none;"></div>
+
+        <button class="btn btn-accent" onclick="Admin.login()">ورود به پنل</button>
+
+        <div style="text-align:center;margin-top:16px;">
+          <a href="index.html" style="color:var(--text-muted);font-size:13px;text-decoration:none;">← بازگشت به اپ کاربر</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ داشبورد ادمین ═══════════ -->
+<div id="dashboardAdminSection" class="section">
+  <div class="container">
+    <div class="app-header">
+      <div class="header-title">📊 پنل ادمین</div>
+      <div style="display:flex;gap:8px;">
+        <button class="header-btn" onclick="Admin.showHelp()">?</button>
+        <button class="header-btn" onclick="Admin.logout()">🚪</button>
+      </div>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:20px;">
+      <h2 style="color:var(--accent);margin-bottom:6px;">🔐 تولید کد اشتراک</h2>
+      <p class="subtitle" style="text-align:right;">Device ID کاربر را وارد کنید تا کد ساخته شود</p>
+
+      <div class="form-group">
+        <label class="form-label">Device ID کاربر (۸ کاراکتر)</label>
+        <input type="text" id="genDeviceId" class="ltr" placeholder="مثال: A1B2C3D4" maxlength="8" style="font-size:18px;letter-spacing:3px;text-align:center;">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">نوع اشتراک</label>
+        <div id="planChips">
+          <span class="chip selected" data-plan="N" onclick="Admin.selectPlan('N', this)">عادی</span>
+          <span class="chip" data-plan="V" onclick="Admin.selectPlan('V', this)">VIP</span>
+          <span class="chip" data-plan="S" onclick="Admin.selectPlan('S', this)">ویژه رتبه</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">مدت زمان</label>
+        <div id="daysChips">
+          <span class="chip selected" data-days="30" onclick="Admin.selectDays(30, this)">۳۰ روزه</span>
+          <span class="chip" data-days="90" onclick="Admin.selectDays(90, this)">۹۰ روزه</span>
+          <span class="chip" data-days="180" onclick="Admin.selectDays(180, this)">۱۸۰ روزه</span>
+          <span class="chip" data-days="360" onclick="Admin.selectDays(360, this)">۳۶۰ روزه</span>
+        </div>
+      </div>
+
+      <div id="genError" class="alert-error" style="display:none;"></div>
+
+      <button class="btn btn-accent" onclick="Admin.generateCode()">✨ تولید کد اشتراک</button>
+    </div>
+
+    <div id="generatedCodeBox" class="hidden glass-card" style="background:rgba(16,185,129,0.1);border-color:var(--success);text-align:center;">
+      <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px;">✅ کد اشتراک ساخته شد</p>
+      <div id="generatedCodeValue" style="font-family:monospace;font-size:24px;font-weight:bold;color:var(--success);letter-spacing:2px;padding:16px;background:rgba(0,0,0,0.3);border-radius:12px;margin-bottom:16px;direction:ltr;"></div>
+      <button class="btn btn-secondary" onclick="Admin.copyGeneratedCode()">📋 کپی کد</button>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:12px;">این کد را به کاربر (مثلاً در روبیکا) ارسال کنید</p>
+    </div>
+
+    <div class="glass-card" style="margin-top:20px;">
+      <h3 style="color:var(--accent);margin-bottom:12px;">📋 نکات مهم</h3>
+      <ul style="list-style:none;padding:0;font-size:13px;line-height:2;color:var(--text-muted);">
+        <li>• کاربر باید اپ کاربر را باز کند و Device ID خود را ببیند</li>
+        <li>• Device ID را اینجا وارد کنید</li>
+        <li>• نوع اشتراک و مدت را انتخاب کنید</li>
+        <li>• کد ساخته شده را با روبیکا/پیامک برای کاربر بفرستید</li>
+        <li>• کاربر کد را وارد می‌کند و اپ برایش فعال می‌شود</li>
+        <li>• کد فقط روی همان دستگاه (Device ID) کار می‌کند</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ مودال راهنما ═══════════ -->
+<div id="helpModalAdmin" class="tutorial-overlay hidden">
+  <div class="tutorial-box">
+    <h3 id="helpTitleAdmin">راهنما</h3>
+    <p id="helpTextAdmin"></p>
+    <button class="tutorial-btn" onclick="document.getElementById('helpModalAdmin').classList.add('hidden')">متوجه شدم</button>
+  </div>
+</div>
+
+<script src="admin.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(e => console.warn("SW failed", e));
+}
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ═══════════ بخش لیست مشترکین ═══════════ -->
+<div id="subscribersPanel" style="margin-top:20px;">
+  <div class="card" style="background:linear-gradient(160deg,#1e293b,#0f172a);border:1px solid rgba(6,182,212,.4);border-radius:16px;padding:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="color:#22d3ee;font-size:15px;margin:0;">👥 لیست مشترکین (<span id="subsCount">0</span>)</h3>
+      <button onclick="Admin.refreshSubs()" style="background:rgba(6,182,212,.2);color:#22d3ee;border:1px solid rgba(6,182,212,.4);border-radius:8px;padding:6px 10px;font-family:inherit;font-size:11px;cursor:pointer;">🔄 بروزرسانی</button>
+    </div>
+    <div id="subsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════ منطق مشترکین ═══════════
+(function(){
+  function fmt(n){ return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function faDate(ts){ try { return new Date(ts).toLocaleString('fa-IR'); } catch(e){ return '-'; } }
+
+  window.Admin = window.Admin || {};
+  Admin.refreshSubs = function() {
+    const subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
+    const list = document.getElementById('subsList');
+    const cnt = document.getElementById('subsCount');
+    if (!list) return;
+    if (cnt) cnt.textContent = fmt(subs.length);
+    if (!subs.length) {
+      list.innerHTML = '<p style="text-align:center;color:#6a7ea8;font-size:12px;padding:20px;">هنوز هیچ کاربری ثبت‌نام نکرده</p>';
+      return;
+    }
+    list.innerHTML = subs.slice().reverse().map((s, ri) => {
+      const i = subs.length - 1 - ri;
+      const st = s.status || 'pending';
+      const badge = st === 'active' ? '🟢 فعال' : st === 'free24' ? '🎁 رایگان ۲۴ساعته' : st === 'disabled' ? '🔴 غیرفعال' : '⏳ در انتظار';
+      const color = st === 'active' ? '#34d399' : st === 'free24' ? '#22d3ee' : st === 'disabled' ? '#f87171' : '#fbbf24';
+      return `
+      <div style="background:#0f172a;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="flex:1;">
+            <b style="color:#fff;font-size:13px;">${s.firstName||''} ${s.lastName||''}</b>
+            <span style="color:${color};font-size:10px;margin-right:6px;">${badge}</span>
+            <p style="font-size:10.5px;color:#9fb0d0;margin:4px 0;">📱 ${s.mobile||'-'} &nbsp; 🪪 ${s.nationalId||'-'}</p>
+            <p style="font-size:10.5px;color:#9fb0d0;margin:2px 0;">🔑 Device: <code style="color:#22d3ee;">${s.deviceId||'-'}</code></p>
+            <p style="font-size:10.5px;color:#9fb0d0;margin:2px 0;">🎂 ${s.birthDate||'-'} &nbsp; 🎓 ${s.lastDegree||'-'}</p>
+            <p style="font-size:10.5px;color:#9fb0d0;margin:2px 0;">📍 ${s.residence||'-'} &nbsp; 🏠 ${s.address ? s.address.slice(0,40)+'...' : '-'}</p>
+            <p style="font-size:10px;color:#6a7ea8;margin:4px 0;">🕐 ثبت‌نام: ${faDate(s.registeredAt)}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button onclick="Admin.activateSub(${i})" style="background:rgba(52,211,153,.2);color:#34d399;border:1px solid rgba(52,211,153,.4);border-radius:6px;padding:4px 8px;font-family:inherit;font-size:10px;cursor:pointer;">✅ فعال</button>
+            <button onclick="Admin.free24(${i})" style="background:rgba(34,211,238,.2);color:#22d3ee;border:1px solid rgba(34,211,238,.4);border-radius:6px;padding:4px 8px;font-family:inherit;font-size:10px;cursor:pointer;">🎁 ۲۴س</button>
+            <button onclick="Admin.disableSub(${i})" style="background:rgba(251,191,36,.2);color:#fbbf24;border:1px solid rgba(251,191,36,.4);border-radius:6px;padding:4px 8px;font-family:inherit;font-size:10px;cursor:pointer;">⏸ غیرفعال</button>
+            <button onclick="Admin.deleteSub(${i})" style="background:rgba(248,113,113,.2);color:#f87171;border:1px solid rgba(248,113,113,.4);border-radius:6px;padding:4px 8px;font-family:inherit;font-size:10px;cursor:pointer;">🗑 حذف</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  };
+
+  Admin.activateSub = function(i) {
+    const subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
+    if (!subs[i]) return;
+    subs[i].status = 'active';
+    localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
+    alert('✅ وضعیت «' + (subs[i].firstName||'') + ' ' + (subs[i].lastName||'') + '» به «فعال» تغییر کرد.\n\nیادت نره کد اشتراک رو براش بسازی و بفرستی.');
+    Admin.refreshSubs();
+  };
+
+  Admin.free24 = function(i) {
+    const subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
+    if (!subs[i]) return;
+    subs[i].status = 'free24';
+    subs[i].free24Expiry = Date.now() + 24*60*60*1000;
+    localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
+    const code = 'RTB-N-1-' + subs[i].deviceId.substring(0,4) + '-' + subs[i].deviceId.substring(4,8);
+    alert('🎁 اشتراک ۲۴ساعته رایگان برای «' + (subs[i].firstName||'') + '» فعال شد.\n\nکد اشتراک یک‌روزه:\n' + code + '\n\nاین کد رو براش بفرست تا وارد اپ کنه.');
+    Admin.refreshSubs();
+  };
+
+  Admin.disableSub = function(i) {
+    const subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
+    if (!subs[i]) return;
+    subs[i].status = 'disabled';
+    localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
+    Admin.refreshSubs();
+  };
+
+  Admin.deleteSub = function(i) {
+    const subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
+    if (!subs[i]) return;
+    if (!confirm('حذف کامل «' + (subs[i].firstName||'') + ' ' + (subs[i].lastName||'') + '»؟')) return;
+    subs.splice(i, 1);
+    localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
+    Admin.refreshSubs();
+  };
+
+  window.addEventListener('load', () => {
+    setTimeout(() => { if (Admin.refreshSubs) Admin.refreshSubs(); }, 500);
+  });
+})();
+</script>
+</body>
+</html>

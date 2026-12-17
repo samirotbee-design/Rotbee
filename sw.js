@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rotbee-v11';
+const CACHE_NAME = 'rotbee-v12';
 const LOCAL_ASSETS = [
   './', './index.html', './admin.html', './styles.css',
   './app.js', './admin.js', './manifest.json', './manifest-admin.json',
