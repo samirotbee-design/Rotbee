@@ -54,7 +54,7 @@
 
   <div id="loginBox" class="box">
     <h2>ورود مدیر</h2>
-    <input id="loginUser" class="field" placeholder="نام کاربری (Kamran.K2K)" autocomplete="off">
+    <input id="loginUser" class="field" placeholder="نام کاربری (یاسر)" autocomplete="off">
     <input id="loginPass" class="field" type="password" placeholder="رمز عبور" autocomplete="off">
     <div id="loginErr" class="err hide"></div>
     <button class="btn" onclick="Admin.login()">ورود</button>
@@ -96,6 +96,7 @@
     </div>
 
     <div class="box" style="text-align:center;">
+      <button class="b-sm b-y" onclick="Admin.resetPassword()" style="margin-left:6px;">🔑 تغییر رمز ادمین</button>
       <button class="b-sm b-r" onclick="Admin.logout()">🚪 خروج از پنل</button>
     </div>
   </div>
@@ -103,7 +104,7 @@
 
 <script>
 (function(){
-  var ADMIN_USER = 'Kamran.K2K';
+  var ADMIN_USER = 'یاسر';
   function fmt(n){ return String(n).replace(/\d/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
   function faDate(ts){ try { return new Date(ts).toLocaleString('fa-IR'); } catch(e){ return '-'; } }
 
@@ -116,6 +117,20 @@
       var err = document.getElementById('loginErr');
       if (u !== ADMIN_USER) { err.textContent = 'نام کاربری نامعتبر'; err.classList.remove('hide'); return; }
       if (!p) { err.textContent = 'رمز را وارد کنید'; err.classList.remove('hide'); return; }
+
+      var savedPass = localStorage.getItem('rotbee_admin_pass');
+      if (!savedPass) {
+        // اولین بار → این رمز برای همیشه ثبت می‌شود
+        localStorage.setItem('rotbee_admin_pass', p);
+        alert('✅ رمز عبور برای اولین بار ثبت شد!\n\nاز این پس فقط با همین رمز می‌توانید وارد شوید.\n\nرمز را یادداشت کنید چون قابل بازیابی نیست (مگر از داخل خود پنل، دکمه «🔑 تغییر رمز ادمین»).');
+      } else {
+        if (p !== savedPass) {
+          err.textContent = 'رمز عبور اشتباه است';
+          err.classList.remove('hide');
+          return;
+        }
+      }
+
       localStorage.setItem('rotbee_admin_logged', '1');
       this.showPanel();
     },
@@ -226,12 +241,18 @@
       localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
       this.refreshSubs();
     },
+    resetPassword: function() {
+      if (!confirm('⚠️ آیا می‌خواهید رمز عبور ادمین را پاک کنید؟\n\nبار بعد که وارد شوید، اولین رمزی که بنویسید به عنوان رمز جدید ثبت می‌شود.')) return;
+      localStorage.removeItem('rotbee_admin_pass');
+      alert('✅ رمز عبور پاک شد.\n\nبار بعد که از پنل خارج شوید و دوباره وارد شوید، اولین رمزی که بنویسید به عنوان رمز جدید ثبت می‌شود.');
+    },
     resetAll: function() {
       if (!confirm('⚠️ این کار تمام داده‌های کاربر و مشترکین را پاک می‌کند!\n\nادامه؟')) return;
       if (!confirm('⚠️ مطمئنی؟ بعد از این، کاربر باید از اول ثبت‌نام کند.')) return;
       var toRemove = [];
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
+        if (k === 'rotbee_admin_pass' || k === 'rotbee_admin_logged') continue;
         if (k && (k.indexOf('rotbee_') === 0 || k.indexOf('rotbee_v2_') === 0)) toRemove.push(k);
       }
       for (var j = 0; j < toRemove.length; j++) localStorage.removeItem(toRemove[j]);
