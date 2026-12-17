@@ -303,7 +303,7 @@ input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba
 .lux-bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 900;
   max-width: 480px; margin: 0 auto;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, 1fr);
   background: rgba(7,15,36,.96);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -809,3 +809,8 @@ code,
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+/* ═══ 6-column nav adjustments ═══ */
+.lux-bottom-nav { padding: 6px 2px 8px !important; }
+.lux-bottom-nav .nav-item { font-size: 9px !important; padding: 4px 1px !important; }
+.lux-bottom-nav .nav-ico { font-size: 16px !important; }

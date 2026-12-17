@@ -132,25 +132,27 @@
     }
   };
 
-  // Hook showSection
-  if (window.App && App.showSection) {
-    var _orig = App.showSection.bind(App);
-    App.showSection = function(n) {
-      _orig(n);
-      if (n === 'myDashboard') setTimeout(function(){ MyDash.render(); }, 100);
-      if (n === 'help') setTimeout(function(){ MyDash.renderHelp(); }, 100);
-    };
-  }
-
-  // Bind avatar click + add "?" button to header
+  // Hook showSection + avatar + "?" button (inside load event, after all scripts loaded)
   window.addEventListener('load', function() {
     setTimeout(function() {
+      // ۱) Hook showSection (بعد از app.js)
+      if (window.App && App.showSection && !window._mydash_hooked) {
+        var _orig = App.showSection.bind(App);
+        App.showSection = function(n) {
+          _orig(n);
+          if (n === 'myDashboard') setTimeout(function(){ if (window.MyDash) MyDash.render(); }, 100);
+          if (n === 'help') setTimeout(function(){ if (window.MyDash) MyDash.renderHelp(); }, 100);
+        };
+        window._mydash_hooked = true;
+      }
+      // ۲) Avatar click
       var avatar = document.querySelector('.lux-avatar');
       if (avatar) {
         avatar.style.cursor = 'pointer';
         avatar.title = 'داشبورد من';
         avatar.onclick = function() { App.goTo('myDashboard'); };
       }
+      // ۳) ? button in header
       var headerRight = document.querySelector('.lux-header-right');
       if (headerRight && !headerRight.querySelector('.help-header-btn')) {
         var b = document.createElement('button');
@@ -160,6 +162,6 @@
         b.onclick = function() { App.goTo('help'); };
         headerRight.appendChild(b);
       }
-    }, 800);
+    }, 1000);
   });
 })();

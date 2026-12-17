@@ -170,6 +170,9 @@
     <button class="nav-item active" data-nav="dashboard" onclick="App.goTo('dashboard')">
       <span class="nav-ico">🏠</span><span>خانه</span>
     </button>
+    <button class="nav-item" data-nav="myDashboard" onclick="App.goTo('myDashboard')">
+      <span class="nav-ico">👤</span><span>داشبورد</span>
+    </button>
     <button class="nav-item" data-nav="exam" onclick="App.goTo('exam')">
       <span class="nav-ico">📺</span><span>کلاس‌ها</span>
     </button>
@@ -621,7 +624,7 @@
 <script>
 /* ═══ Auto-Update Engine (iOS + Android) ═══ */
 (function() {
-  var APP_BUILD = 'v2.9.0-20261218';
+  var APP_BUILD = 'v2.9.2-20261218';
   var reloading = false;
 
   function forceReload() {
