@@ -19,11 +19,8 @@
   .field:focus { outline: none; border-color: #22d3ee; }
   .btn { display: block; width: 100%; padding: 12px; margin: 8px 0; background: linear-gradient(135deg, #22d3ee, #06b6d4); color: #000; border: none; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: bold; cursor: pointer; }
   .btn:active { transform: scale(.98); }
-  .btn-free { background: linear-gradient(135deg, #a78bfa, #8b5cf6); color: #fff; }
   .chip { display: inline-block; padding: 8px 14px; margin: 4px 3px; background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(6,182,212,.4); border-radius: 20px; cursor: pointer; font-family: inherit; font-size: 13px; }
   .chip.sel { background: linear-gradient(135deg, #22d3ee, #06b6d4); color: #000; font-weight: bold; }
-  .chip-free { border-color: rgba(167,139,250,.6); }
-  .chip-free.sel { background: linear-gradient(135deg, #a78bfa, #8b5cf6); color: #fff; }
   .code { background: #000; padding: 16px; border-radius: 12px; text-align: center; font-family: monospace; font-size: 15px; color: #22d3ee; border: 1px solid rgba(6,182,212,.4); margin: 12px 0; letter-spacing: 1.5px; word-break: break-all; }
   .err { color: #f87171; background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.4); padding: 10px; border-radius: 8px; margin: 8px 0; font-size: 13px; }
   .hide { display: none !important; }
@@ -40,9 +37,14 @@
   .b-y { color: #fbbf24; border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.2); }
   .b-r { color: #f87171; border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.2); }
   .b-p { color: #a78bfa; border-color: rgba(167,139,250,.5); background: rgba(167,139,250,.2); }
-  .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 6px; }
+  .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 6px; flex-wrap: wrap; }
   .row-top h2 { margin: 0; font-size: 13px; }
   .empty { text-align: center; color: #6a7ea8; font-size: 12px; padding: 20px; }
+  .filter-bar { display: flex; gap: 4px; margin-bottom: 10px; }
+  .filter-bar button { flex: 1; padding: 6px 4px; font-size: 10px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: #9fb0d0; border-radius: 6px; cursor: pointer; font-family: inherit; }
+  .filter-bar button.on { background: #22d3ee; color: #000; border-color: #22d3ee; font-weight: bold; }
+  .pwd-status { padding: 8px; background: rgba(52,211,153,.15); border-radius: 8px; font-size: 11px; color: #34d399; margin: 8px 0; }
+  .pwd-status.warn { background: rgba(251,191,36,.15); color: #fbbf24; }
 </style>
 </head>
 <body>
@@ -61,6 +63,8 @@
   </div>
 
   <div id="mainPanel" class="hide">
+    <div id="pwdStatus" class="pwd-status"></div>
+
     <div class="box">
       <h2>🎫 تولید کد اشتراک</h2>
       <input id="deviceIdInput" class="field" placeholder="Device ID (۸ کاراکتر)" maxlength="8" style="text-align:center;letter-spacing:3px;font-family:monospace;text-transform:uppercase;">
@@ -72,7 +76,7 @@
       </div>
       <p class="lbl">مدت:</p>
       <div id="daysChips">
-        <button class="chip chip-free" data-days="1" onclick="Admin.selectDays(1,this)">🎁 ۲۴ ساعت رایگان</button>
+        <button class="chip" data-days="1" onclick="Admin.selectDays(1,this)">🎁 ۲۴ ساعت رایگان</button>
         <button class="chip" data-days="30" onclick="Admin.selectDays(30,this)">۳۰ روز</button>
         <button class="chip" data-days="90" onclick="Admin.selectDays(90,this)">۹۰ روز</button>
         <button class="chip" data-days="180" onclick="Admin.selectDays(180,this)">۱۸۰ روز</button>
@@ -80,7 +84,7 @@
       </div>
       <div id="genErr" class="err hide"></div>
       <button class="btn" onclick="Admin.generateCode()">تولید کد</button>
-      <button class="btn btn-free" onclick="Admin.quickFree24()">🎁 کد ۲۴ ساعته رایگان فوری</button>
+      <button class="btn" style="background:linear-gradient(135deg,#a78bfa,#8b5cf6);color:#fff;" onclick="Admin.quickFree24()">🎁 کد ۲۴ ساعته رایگان فوری</button>
       <div id="codeBox" class="code hide"></div>
     </div>
 
@@ -89,14 +93,21 @@
         <h2>👥 مشترکین (<span id="subsCount">۰</span>)</h2>
         <div>
           <button class="b-sm b-c" onclick="Admin.refreshSubs()">🔄</button>
-          <button class="b-sm b-r" onclick="Admin.resetAll()">🗑 ریست تست</button>
+          <button class="b-sm b-y" onclick="Admin.resetPassword()">🔑 تغییر رمز</button>
+          <button class="b-sm b-r" onclick="Admin.resetAll()">🗑 ریست کاربران</button>
+          <button class="b-sm b-c" onclick="Admin.debugInfo()">🔍 دیباگ</button>
         </div>
+      </div>
+      <div class="filter-bar">
+        <button id="f-all" class="on" onclick="Admin.setFilter('all')">همه</button>
+        <button id="f-online" onclick="Admin.setFilter('online')">🟢 آنلاین</button>
+        <button id="f-active" onclick="Admin.setFilter('active')">✅ فعال</button>
+        <button id="f-pending" onclick="Admin.setFilter('pending')">⏳ در انتظار</button>
       </div>
       <div id="subsList"></div>
     </div>
 
     <div class="box" style="text-align:center;">
-      <button class="b-sm b-y" onclick="Admin.resetPassword()" style="margin-left:6px;">🔑 تغییر رمز ادمین</button>
       <button class="b-sm b-r" onclick="Admin.logout()">🚪 خروج از پنل</button>
     </div>
   </div>
@@ -105,24 +116,47 @@
 <script>
 (function(){
   var ADMIN_USER = 'یاسر';
+  var currentFilter = 'all';
+
+  function norm(s) {
+    return String(s || '').trim()
+      .replace(/[يی]/g, 'ی')
+      .replace(/[كک]/g, 'ک')
+      .replace(/\s+/g, ' ');
+  }
+
   function fmt(n){ return String(n).replace(/\d/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
   function faDate(ts){ try { return new Date(ts).toLocaleString('fa-IR'); } catch(e){ return '-'; } }
+  function isOnline(lastSeen) { return lastSeen && (Date.now() - lastSeen) < 300000; }
+  function isActive(sub) { return sub.status === 'active' || (sub.free24Expiry && sub.free24Expiry > Date.now()); }
 
   window.Admin = {
     _plan: 'N',
     _days: 360,
+
     login: function() {
-      var u = document.getElementById('loginUser').value.trim();
+      var u = norm(document.getElementById('loginUser').value);
       var p = document.getElementById('loginPass').value;
       var err = document.getElementById('loginErr');
-      if (u !== ADMIN_USER) { err.textContent = 'نام کاربری نامعتبر'; err.classList.remove('hide'); return; }
-      if (!p) { err.textContent = 'رمز را وارد کنید'; err.classList.remove('hide'); return; }
+      err.classList.add('hide');
 
-      var savedPass = localStorage.getItem('rotbee_admin_pass');
+      if (u !== norm(ADMIN_USER)) {
+        err.textContent = 'نام کاربری نامعتبر';
+        err.classList.remove('hide');
+        return;
+      }
+      if (!p) {
+        err.textContent = 'رمز را وارد کنید';
+        err.classList.remove('hide');
+        return;
+      }
+
+      var savedPass = null;
+      try { savedPass = localStorage.getItem('rotbee_admin_pass'); } catch(e) {}
+
       if (!savedPass) {
-        // اولین بار → این رمز برای همیشه ثبت می‌شود
-        localStorage.setItem('rotbee_admin_pass', p);
-        alert('✅ رمز عبور برای اولین بار ثبت شد!\n\nاز این پس فقط با همین رمز می‌توانید وارد شوید.\n\nرمز را یادداشت کنید چون قابل بازیابی نیست (مگر از داخل خود پنل، دکمه «🔑 تغییر رمز ادمین»).');
+        try { localStorage.setItem('rotbee_admin_pass', p); } catch(e) {}
+        alert('✅ رمز عبور برای اولین بار ثبت شد.\n\nاز این پس با همین رمز وارد شوید.');
       } else {
         if (p !== savedPass) {
           err.textContent = 'رمز عبور اشتباه است';
@@ -131,25 +165,46 @@
         }
       }
 
-      localStorage.setItem('rotbee_admin_logged', '1');
+      try { localStorage.setItem('rotbee_admin_logged', '1'); } catch(e) {}
       this.showPanel();
     },
-    logout: function() { localStorage.removeItem('rotbee_admin_logged'); location.reload(); },
+
+    logout: function() {
+      try { localStorage.removeItem('rotbee_admin_logged'); } catch(e) {}
+      location.reload();
+    },
+
     showPanel: function() {
       document.getElementById('loginBox').classList.add('hide');
       document.getElementById('mainPanel').classList.remove('hide');
+      this.updatePwdStatus();
       this.refreshSubs();
     },
+
+    updatePwdStatus: function() {
+      var el = document.getElementById('pwdStatus');
+      var saved = localStorage.getItem('rotbee_admin_pass');
+      if (saved) {
+        el.className = 'pwd-status';
+        el.textContent = '🔐 رمز ادمین ثبت‌شده (طول: ' + fmt(saved.length) + ' کاراکتر)';
+      } else {
+        el.className = 'pwd-status warn';
+        el.textContent = '⚠️ رمز ادمین تنظیم نشده';
+      }
+    },
+
     selectPlan: function(p, el) {
       this._plan = p;
       document.querySelectorAll('#planChips .chip').forEach(function(c){ c.classList.remove('sel'); });
       el.classList.add('sel');
     },
+
     selectDays: function(d, el) {
       this._days = d;
       document.querySelectorAll('#daysChips .chip').forEach(function(c){ c.classList.remove('sel'); });
       el.classList.add('sel');
     },
+
     generateCode: function() {
       var id = document.getElementById('deviceIdInput').value.trim().toUpperCase();
       var err = document.getElementById('genErr');
@@ -162,6 +217,7 @@
       box.classList.remove('hide');
       try { navigator.clipboard.writeText(code); } catch(e) {}
     },
+
     quickFree24: function() {
       var id = document.getElementById('deviceIdInput').value.trim().toUpperCase();
       var err = document.getElementById('genErr');
@@ -174,26 +230,58 @@
       box.classList.remove('hide');
       try { navigator.clipboard.writeText(code); } catch(e) {}
     },
+
+    setFilter: function(f) {
+      currentFilter = f;
+      ['all','online','active','pending'].forEach(function(x){
+        var b = document.getElementById('f-' + x);
+        if (b) b.classList.toggle('on', x === f);
+      });
+      this.refreshSubs();
+    },
+
     refreshSubs: function() {
-      var subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
+      var subs = [];
+      try { subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]'); } catch(e) {}
       var list = document.getElementById('subsList');
       var cnt = document.getElementById('subsCount');
       if (cnt) cnt.textContent = fmt(subs.length);
-      if (!list) return;
-      if (!subs.length) { list.innerHTML = '<div class="empty">هنوز هیچ کاربری ثبت‌نام نکرده</div>'; return; }
+
+      var filtered = subs.filter(function(s) {
+        if (currentFilter === 'online') return isOnline(s.lastSeen);
+        if (currentFilter === 'active') return isActive(s);
+        if (currentFilter === 'pending') return !s.status || s.status === 'pending';
+        return true;
+      });
+
+      if (!filtered.length) {
+        var msg = 'هنوز هیچ کاربری ثبت‌نام نکرده';
+        if (subs.length > 0) msg = 'در فیلتر انتخابی کاربری نیست (' + fmt(subs.length) + ' کاربر در کل)';
+        list.innerHTML = '<div class="empty">' + msg + '</div>';
+        return;
+      }
+
       var html = '';
       for (var i = subs.length - 1; i >= 0; i--) {
         var s = subs[i];
+        if (filtered.indexOf(s) < 0) continue;
         var st = s.status || 'pending';
-        var badge = st === 'active' ? '🟢 فعال' : st === 'free24' ? '🎁 رایگان ۲۴س' : st === 'disabled' ? '🔴 غیرفعال' : '⏳ در انتظار';
-        var color = st === 'active' ? '#34d399' : st === 'free24' ? '#a78bfa' : st === 'disabled' ? '#f87171' : '#fbbf24';
+        var online = isOnline(s.lastSeen);
+        var badge, color;
+        if (online) { badge = '🟢 آنلاین'; color = '#34d399'; }
+        else if (st === 'active') { badge = '✅ فعال'; color = '#34d399'; }
+        else if (st === 'free24') { badge = '🎁 رایگان ۲۴س'; color = '#a78bfa'; }
+        else if (st === 'disabled') { badge = '🔴 غیرفعال'; color = '#f87171'; }
+        else { badge = '⏳ در انتظار'; color = '#fbbf24'; }
+
         html += '<div class="item"><div class="item-top"><div class="item-info">'
           + '<div class="item-name">' + (s.firstName||'') + ' ' + (s.lastName||'') + ' <span style="color:'+color+';font-size:10px;margin-right:6px;">'+badge+'</span></div>'
-          + '<div class="item-d">📱 ' + (s.mobile||'-') + ' &nbsp; 🪪 ' + (s.nationalId||'-') + '</div>'
+          + (s.username ? '<div class="item-d">👤 ' + s.username + '</div>' : '')
+          + (s.mobile ? '<div class="item-d">📱 ' + s.mobile + ' &nbsp; 🪪 ' + (s.nationalId||'-') + '</div>' : '')
           + '<div class="item-d">🔑 <code style="color:#22d3ee;cursor:pointer;" onclick="Admin.copyId(\'' + (s.deviceId||'') + '\')">' + (s.deviceId||'-') + '</code> (کلیک = کپی)</div>'
-          + '<div class="item-d">🎂 ' + (s.birthDate||'-') + ' &nbsp; 🎓 ' + (s.lastDegree||'-') + '</div>'
-          + '<div class="item-d">📍 ' + (s.residence||'-') + ' &nbsp; ' + (s.address||'').slice(0,30) + '</div>'
-          + '<div class="item-d" style="font-size:10px;color:#6a7ea8;">🕐 ثبت‌نام: ' + faDate(s.registeredAt) + '</div>'
+          + (s.birthDate ? '<div class="item-d">🎂 ' + s.birthDate + ' &nbsp; 🎓 ' + (s.lastDegree||'-') + '</div>' : '')
+          + (s.residence ? '<div class="item-d">📍 ' + s.residence + '</div>' : '')
+          + '<div class="item-d" style="font-size:10px;color:#6a7ea8;">🕐 ثبت‌نام: ' + faDate(s.registeredAt) + (s.lastSeen ? ' • آخرین بازدید: ' + faDate(s.lastSeen) : '') + '</div>'
           + '</div><div class="item-act">'
           + '<button class="b-sm b-g" onclick="Admin.activateSub(' + i + ')">✅ فعال</button>'
           + '<button class="b-sm b-p" onclick="Admin.free24(' + i + ')">🎁 ۲۴س</button>'
@@ -203,11 +291,13 @@
       }
       list.innerHTML = html;
     },
+
     copyId: function(id) {
       if (!id) return;
       try { navigator.clipboard.writeText(id); alert('✅ Device ID کپی شد: ' + id); } catch(e) {}
       document.getElementById('deviceIdInput').value = id;
     },
+
     activateSub: function(i) {
       var subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
       if (!subs[i]) return;
@@ -216,6 +306,7 @@
       alert('✅ «' + (subs[i].firstName||'') + '» فعال شد.');
       this.refreshSubs();
     },
+
     free24: function(i) {
       var subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
       if (!subs[i]) return;
@@ -226,6 +317,7 @@
       alert('🎁 کد ۲۴ ساعته رایگان برای «' + (subs[i].firstName||'') + '»:\n\n' + code);
       this.refreshSubs();
     },
+
     disableSub: function(i) {
       var subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
       if (!subs[i]) return;
@@ -233,6 +325,7 @@
       localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
       this.refreshSubs();
     },
+
     deleteSub: function(i) {
       var subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
       if (!subs[i]) return;
@@ -241,24 +334,77 @@
       localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
       this.refreshSubs();
     },
+
     resetPassword: function() {
-      if (!confirm('⚠️ آیا می‌خواهید رمز عبور ادمین را پاک کنید؟\n\nبار بعد که وارد شوید، اولین رمزی که بنویسید به عنوان رمز جدید ثبت می‌شود.')) return;
-      localStorage.removeItem('rotbee_admin_pass');
-      alert('✅ رمز عبور پاک شد.\n\nبار بعد که از پنل خارج شوید و دوباره وارد شوید، اولین رمزی که بنویسید به عنوان رمز جدید ثبت می‌شود.');
+      if (!confirm('⚠️ رمز عبور ادمین پاک شود؟\n\nبار بعد که وارد شوید، اولین رمز جدید ثبت می‌شود.')) return;
+      try { localStorage.removeItem('rotbee_admin_pass'); } catch(e) {}
+      alert('✅ رمز پاک شد.');
+      this.updatePwdStatus();
     },
+
     resetAll: function() {
-      if (!confirm('⚠️ این کار تمام داده‌های کاربر و مشترکین را پاک می‌کند!\n\nادامه؟')) return;
+      if (!confirm('⚠️ این کار تمام داده‌های کاربر را پاک می‌کند!\n\nادامه؟')) return;
       if (!confirm('⚠️ مطمئنی؟ بعد از این، کاربر باید از اول ثبت‌نام کند.')) return;
-      var toRemove = [];
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k === 'rotbee_admin_pass' || k === 'rotbee_admin_logged') continue;
-        if (k && (k.indexOf('rotbee_') === 0 || k.indexOf('rotbee_v2_') === 0)) toRemove.push(k);
-      }
-      for (var j = 0; j < toRemove.length; j++) localStorage.removeItem(toRemove[j]);
-      try { indexedDB.deleteDatabase('rotbee_v2'); } catch(e) {}
-      alert('✅ همه داده‌ها پاک شد.\n\nحالا کاربر می‌تواند از اول ثبت‌نام کند.');
-      setTimeout(function() { location.reload(); }, 800);
+
+      try {
+        var toRemove = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k === 'rotbee_admin_pass' || k === 'rotbee_admin_logged') continue;
+          toRemove.push(k);
+        }
+        for (var j = 0; j < toRemove.length; j++) {
+          localStorage.removeItem(toRemove[j]);
+        }
+      } catch(e) {}
+
+      try { sessionStorage.clear(); } catch(e) {}
+
+      try {
+        if ('caches' in window) {
+          caches.keys().then(function(ks) {
+            ks.forEach(function(k) { caches.delete(k); });
+          });
+        }
+      } catch(e) {}
+
+      try {
+        if ('indexedDB' in window) {
+          indexedDB.deleteDatabase('rotbee_v2');
+          indexedDB.deleteDatabase('rotbee-db');
+        }
+      } catch(e) {}
+
+      try {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function(rs) {
+            rs.forEach(function(r) { r.unregister(); });
+          });
+        }
+      } catch(e) {}
+
+      alert('✅ همه داده‌ها پاک شد.\n\nاگر روی iPhone هستید، Safari را ببندید و باز کنید.');
+      setTimeout(function() {
+        window.location.replace(window.location.pathname + '?r=' + Math.random().toString(36).substring(2) + '&t=' + Date.now());
+      }, 1200);
+    },
+
+    debugInfo: function() {
+      var info = [];
+      try {
+        info.push('═══ LocalStorage ═══');
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          var v = localStorage.getItem(k) || '';
+          info.push(k + ': ' + (v.length > 50 ? v.substring(0, 50) + '...' : v));
+        }
+        info.push('');
+        info.push('═══ Session ═══');
+        info.push('userAgent: ' + navigator.userAgent.substring(0, 80));
+        info.push('protocol: ' + location.protocol);
+        info.push('hostname: ' + location.hostname);
+      } catch(e) { info.push('Error: ' + e.message); }
+      alert(info.join('\n'));
     }
   };
 
