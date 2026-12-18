@@ -23,6 +23,17 @@ CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, did TEXT 
 CREATE TABLE IF NOT EXISTS th(id INTEGER PRIMARY KEY AUTOINCREMENT, did TEXT, s TEXT, sc INTEGER, tt INTEGER, dt TEXT);
 ''')
 c.commit(); c.close()
+
+# Migrate DB (last_seen + new tables)
+_m = db()
+try: _m.execute("ALTER TABLE users ADD COLUMN last_seen TEXT")
+except: pass
+_m.execute("CREATE TABLE IF NOT EXISTS user_plans(did TEXT PRIMARY KEY, data TEXT)")
+_m.execute("CREATE TABLE IF NOT EXISTS user_spaced(did TEXT PRIMARY KEY, data TEXT)")
+_m.execute("CREATE TABLE IF NOT EXISTS user_habits(did TEXT PRIMARY KEY, data TEXT)")
+_m.commit()
+_m.close()
+
 ADMIN = 'یاسر'
 def hp(p): return hashlib.sha256(p.encode()).hexdigest()
 def gc(k):
@@ -308,7 +319,11 @@ def api_users():
     if not lg(): return R()
     c=db()
     if request.method=='GET':
-        r=c.execute("SELECT * FROM users ORDER BY ts DESC").fetchall(); c.close()
+        try:
+            r=c.execute("SELECT * FROM users ORDER BY COALESCE(last_seen,ts) DESC").fetchall()
+        except:
+            r=c.execute("SELECT * FROM users ORDER BY ts DESC").fetchall()
+        c.close()
         return jsonify([dict(x) for x in r])
     d=request.get_json() or {}
     try: c.execute("INSERT INTO users(did,n,m,ts) VALUES(?,?,?,?)",
@@ -345,14 +360,50 @@ def api_sync():
     d=request.get_json() or {}; did=d.get('deviceId','')
     if not did: return jsonify({'ok':0})
     c=db()
-    try: c.execute("INSERT OR IGNORE INTO users(did,n,m,ts) VALUES(?,?,?,?)",
-        (did,d.get('name',''),d.get('mobile',''),datetime.now().isoformat())); c.commit()
-    except: pass
+    now = datetime.now().isoformat()
+    try:
+        row = c.execute("SELECT id FROM users WHERE did=?", (did,)).fetchone()
+        if row:
+            c.execute("UPDATE users SET n=?, m=?, last_seen=? WHERE did=?",
+                (d.get('name',''), d.get('mobile',''), now, did))
+        else:
+            c.execute("INSERT INTO users(did,n,m,ts,last_seen) VALUES(?,?,?,?,?)",
+                (did, d.get('name',''), d.get('mobile',''), now, now))
+    except:
+        try: c.execute("INSERT OR IGNORE INTO users(did,n,m,ts) VALUES(?,?,?,?)",
+            (did, d.get('name',''), d.get('mobile',''), now))
+        except: pass
     for a in (d.get('attempts') or []):
         try: c.execute("INSERT INTO th(did,s,sc,tt,dt) VALUES(?,?,?,?,?)",
-            (did,a.get('subject',''),a.get('score',0),a.get('total',0),datetime.fromtimestamp((a.get('date') or 0)/1000).isoformat() if a.get('date') else datetime.now().isoformat()))
+            (did, a.get('subject',''), a.get('score',0), a.get('total',0), now))
         except: pass
-    c.commit(); c.close(); return jsonify({'ok':1})
+    if d.get('planner'):
+        try: c.execute("INSERT OR REPLACE INTO user_plans(did,data) VALUES(?,?)",
+            (did, json.dumps(d['planner'], ensure_ascii=False)))
+        except: pass
+    if d.get('spaced'):
+        try: c.execute("INSERT OR REPLACE INTO user_spaced(did,data) VALUES(?,?)",
+            (did, json.dumps(d['spaced'], ensure_ascii=False)))
+        except: pass
+    if d.get('habits'):
+        try: c.execute("INSERT OR REPLACE INTO user_habits(did,data) VALUES(?,?)",
+            (did, json.dumps(d['habits'], ensure_ascii=False)))
+        except: pass
+    c.commit(); c.close()
+    return jsonify({'ok':1})
+
+
+
+@app.after_request
+def cors(r):
+    r.headers['Access-Control-Allow-Origin'] = '*'
+    r.headers['Access-Control-Allow-Methods'] = 'GET, POST, DELETE, OPTIONS'
+    r.headers['Access-Control-Allow-Headers'] = 'Content-Type'
+    return r
+
+@app.route('/api/<path:p>', methods=['OPTIONS'])
+def cors_opt(p):
+    return '', 204
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=False)

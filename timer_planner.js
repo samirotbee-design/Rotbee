@@ -448,7 +448,7 @@
         var origLoad = App.loadExamCategories.bind(App);
         App.loadExamCategories = function(){
           origLoad();
-          var defaults = ['حقوق تجارت','حقوق اساسی','جزای عمومی','جزای اختصاصی'];
+          var defaults = ['حقوق مدنی','آیین دادرسی مدنی','حقوق تجارت','حقوق اساسی','جزای عمومی','جزای اختصاصی','حقوق جزا','اصول فقه','متون فقه','حقوق بین‌الملل'];
           var catChips = document.getElementById('catChips');
           if (!catChips) return;
           defaults.forEach(function(cat){

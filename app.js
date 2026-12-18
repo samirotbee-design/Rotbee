@@ -817,3 +817,41 @@ window.addEventListener('offline', () => {
     initLuxWidgets();
   }
 })();
+
+// ═══ Sync to Flask bot (auto) ═══
+App.syncToBot = async function() {
+  var base = window.ROTBEE_CONFIG && window.ROTBEE_CONFIG.API_BASE;
+  if (!base) return;
+  try {
+    var profile = {};
+    try { profile = await Store.get('profile') || {}; } catch(e) {}
+    var attempts = JSON.parse(localStorage.getItem('rotbee_attempts') || '[]');
+    var planner = JSON.parse(localStorage.getItem('rotbee_planner_plus') || '{}');
+    var spaced = JSON.parse(localStorage.getItem('rotbee_spaced') || '{}');
+    var habits = JSON.parse(localStorage.getItem('rotbee_habits') || '{}');
+    await fetch(base + '/api/sync', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        deviceId: this.deviceId || localStorage.getItem('rotbee_device_id'),
+        name: (profile.firstName || '') + ' ' + (profile.lastName || ''),
+        mobile: profile.mobile || '',
+        profile: profile,
+        attempts: attempts,
+        planner: planner,
+        spaced: spaced,
+        habits: habits,
+        lastSeen: Date.now()
+      })
+    });
+  } catch(e) { console.warn('sync:', e.message); }
+};
+
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    if (window.App && App.syncToBot) App.syncToBot();
+  }, 3000);
+  setInterval(function(){
+    if (window.App && App.syncToBot) App.syncToBot();
+  }, 60000);
+});

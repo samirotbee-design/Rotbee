@@ -46,6 +46,7 @@
   .pwd-status { padding: 8px; background: rgba(52,211,153,.15); border-radius: 8px; font-size: 11px; color: #34d399; margin: 8px 0; }
   .pwd-status.warn { background: rgba(251,191,36,.15); color: #fbbf24; }
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -412,6 +413,49 @@
     if (localStorage.getItem('rotbee_admin_logged') === '1') Admin.showPanel();
   });
 })();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw-admin.js', {updateViaCache:'none'}).catch(function(){});
+  });
+}
+</script>
+
+<script>
+// ═══ API Sync (auto-refresh from Flask bot) ═══
+setTimeout(function() {
+  var base = window.ROTBEE_CONFIG && window.ROTBEE_CONFIG.API_BASE;
+  if (!base) return;
+
+  async function syncFromAPI() {
+    try {
+      var res = await fetch(base + '/api/users', {cache:'no-store'});
+      if (!res.ok) return;
+      var users = await res.json();
+      if (!Array.isArray(users) || !users.length) return;
+      var subs = users.map(function(u){
+        var fullName = u.n || '';
+        var parts = fullName.split(' ');
+        return {
+          deviceId: u.did || '',
+          firstName: parts[0] || '',
+          lastName: parts.slice(1).join(' ') || '',
+          mobile: u.m || '',
+          lastSeen: u.last_seen ? new Date(u.last_seen).getTime() : 0,
+          status: 'active',
+          registeredAt: u.ts ? new Date(u.ts).getTime() : Date.now()
+        };
+      });
+      localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
+      if (Admin && Admin.refreshSubs) Admin.refreshSubs();
+    } catch(e) { console.warn('API sync:', e.message); }
+  }
+
+  syncFromAPI();
+  setInterval(syncFromAPI, 30000);
+}, 1000);
 </script>
 </body>
 </html>
