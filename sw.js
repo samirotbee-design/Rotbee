@@ -1,9 +1,9 @@
-const CACHE_NAME = 'rotbee-v17';
+const CACHE_NAME = 'rotbee-v18';
 const LOCAL_ASSETS = [
   './', './index.html', './admin.html', './styles.css',
   './app.js', './admin.js', './manifest.json', './manifest-admin.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './icons/logo.png',
-  './laws.js', './laws.html', './features.js', './features.html', './mydash.js',
+  './laws.js', './laws.html', './features.js', './features.html', './mydash.js', './timer_planner.js',
   './store.js', './onboarding.js'
 ];
 const CDN_ASSETS = [

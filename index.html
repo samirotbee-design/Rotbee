@@ -617,11 +617,12 @@
 </div>
 <button class="btn btn-gold" style="margin-top:12px;" onclick="Features.alarm.save()">تنظیم</button>
 <button class="tutorial-btn" onclick="Features.alarm.close()">بستن</button></div></div>
-<script src="features.js"></script><script src="mydash.js"></script><script src="app.js"></script>
+<script src="features.js"></script><script src="mydash.js"></script><script src="timer_planner.js"></script>
+<script src="app.js"></script>
 <script>
 /* ═══ Auto-Update Engine (iOS + Android) ═══ */
 (function() {
-  var APP_BUILD = 'v2.10.0-20261217';
+  var APP_BUILD = 'v2.13.0-20261218';
   var reloading = false;
 
   function forceReload() {
@@ -717,6 +718,161 @@
       <button class="header-btn" onclick="App.goTo('dashboard')">✕</button>
     </div>
     <div id="helpContent"></div>
+  </div>
+</div>
+
+<style>
+.timer-screen{min-height:100vh;background:#c8e6c9;color:#1a2c1a;padding:20px 14px;display:flex;flex-direction:column;align-items:center;position:relative;transition:background .3s}
+.timer-header{position:absolute;top:14px;right:14px}
+.timer-back{background:none;border:none;font-size:22px;color:#1a2c1a;cursor:pointer}
+.timer-top-counter{background:rgba(0,0,0,.35);color:#fff;padding:4px 14px;border-radius:14px;font-size:12px;margin-bottom:14px;align-self:center}
+.timer-circle-wrap{position:relative;width:290px;height:290px;margin:10px auto 20px}
+.timer-big-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.timer-ring-bg{fill:none;stroke:rgba(255,255,255,.4);stroke-width:14}
+.timer-ring-fg{fill:none;stroke:#fff;stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.timer-big-time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:300;letter-spacing:2px;font-family:monospace;color:#fff;direction:ltr}
+.timer-big-pause{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;border:none;font-size:22px;cursor:pointer}
+.timer-sounds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:400px;margin-bottom:14px}
+.sound-btn{background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:10px 4px;color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.sound-ico{font-size:18px}
+.sound-name{font-size:11px;font-weight:600}
+.sound-sub{font-size:9px;opacity:.8}
+.timer-status{color:#fff;font-size:15px;text-align:center;margin:8px 0 14px}
+.timer-controls{display:flex;gap:14px;justify-content:center;margin-bottom:20px}
+.timer-ctrl-btn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.5);color:#fff;font-size:20px;cursor:pointer}
+.timer-ctrl-main{width:66px;height:66px;background:rgba(255,255,255,.4);font-size:24px}
+.timer-settings-btn{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.35);color:#fff;border:none;border-radius:20px;padding:8px 18px;font-size:18px;cursor:pointer}
+.timer-settings-screen{min-height:100vh;background:#c8e6c9;color:#1a2c1a;padding:16px 14px 30px}
+.timer-settings-header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.timer-settings-back{background:none;border:none;font-size:22px;color:#1a2c1a;cursor:pointer}
+.timer-settings-header h2{font-size:18px;font-weight:600}
+.timer-slider-group{margin-bottom:20px}
+.timer-slider-group label{display:block;font-size:13px;color:#1a2c1a;margin-bottom:6px}
+.timer-slider-group input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:rgba(0,0,0,.15);border-radius:2px}
+.timer-slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
+.timer-bg-section{margin-top:20px}
+.timer-bg-section h3{font-size:14px;font-weight:600;margin-bottom:4px}
+.timer-bg-sub{font-size:11px;color:rgba(0,0,0,.5);margin-bottom:10px}
+.timer-bg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.t-bg-color{aspect-ratio:1;border:2px solid transparent;border-radius:10px;cursor:pointer;padding:0}
+.t-bg-color.on{border-color:#1a2c1a;box-shadow:0 0 0 2px #fff inset}
+.timer-save-btn{width:100%;padding:13px;background:#1a2c1a;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-top:24px}
+/* ═══ PLANNER ═══ */
+.planner-screen{min-height:100vh;background:linear-gradient(180deg,#f5f0ff 0%,#efe6ff 100%);color:#2a1a4a;padding:16px 14px 100px;font-family:inherit}
+.planner-header{text-align:center;margin-bottom:12px}
+.planner-header h1{font-size:22px;font-weight:800;color:#3a1a6b}
+.planner-date-nav{display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.planner-date-display{background:rgba(139,92,246,.15);color:#4a1a8b;padding:6px 18px;border-radius:20px;font-size:12px;font-weight:600}
+.planner-tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.planner-tabs::-webkit-scrollbar{display:none}
+.planner-tab{flex:0 0 auto;padding:6px 12px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid rgba(139,92,246,.25);color:#5a3a8b;font-family:inherit;font-size:11px;cursor:pointer;white-space:nowrap}
+.planner-tab.on{background:#8b5cf6;color:#fff;border-color:#8b5cf6;font-weight:700}
+.planner-blocks{margin-bottom:14px}
+.planner-block{display:flex;align-items:stretch;gap:8px;background:#fff;border-radius:12px;padding:10px;margin-bottom:8px;border-right:4px solid #8b5cf6;box-shadow:0 2px 6px rgba(139,92,246,.08)}
+.planner-block.done{opacity:.65}
+.planner-block-time{width:80px;flex-shrink:0;display:flex;align-items:center;font-size:11px;color:#5a3a8b;font-weight:600;direction:ltr;text-align:center;justify-content:center}
+.planner-block-body{flex:1;min-width:0}
+.planner-block-subject{font-size:13px;font-weight:700;color:#2a1a4a;margin-bottom:2px}
+.planner-block-desc{font-size:11px;color:#7a6a9b}
+.planner-block-check{width:24px;height:24px;border-radius:50%;border:2px solid #d4c5e8;background:transparent;color:#fff;font-size:12px;cursor:pointer;align-self:center}
+.planner-block-check.on{background:#8b5cf6;border-color:#8b5cf6}
+.planner-block-del{width:24px;height:24px;border-radius:50%;border:none;background:rgba(248,113,113,.2);color:#f87171;font-size:12px;cursor:pointer;align-self:center}
+.planner-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.planner-card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(139,92,246,.1)}
+.planner-card h3{font-size:12px;font-weight:700;color:#3a1a6b;margin-bottom:6px}
+.planner-add-btn{display:block;width:100%;padding:12px;background:#8b5cf6;color:#fff;border:none;border-radius:14px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(139,92,246,.4)}
+</style>
+
+<div id="timerSection" class="section">
+  <div class="timer-screen">
+    <div class="timer-header">
+      <button class="timer-back" onclick="App.goTo('dashboard')">←</button>
+    </div>
+    <div class="timer-top-counter" id="tTopCount">۰ از ۱۵</div>
+    <div class="timer-circle-wrap">
+      <svg class="timer-big-ring" viewBox="0 0 300 300">
+        <circle cx="150" cy="150" r="135" class="timer-ring-bg"/>
+        <circle cx="150" cy="150" r="135" class="timer-ring-fg" id="tBigRing"/>
+      </svg>
+      <div class="timer-big-time" id="tBigTime">25:00</div>
+      <button class="timer-big-pause" id="tBigPause" onclick="RotbeeTimer.toggle()">▶</button>
+    </div>
+    <div class="timer-sounds">
+      <button class="sound-btn" onclick="RotbeeTimer.playSound('ocean')"><span class="sound-ico">🌊</span><span class="sound-name">Ocean</span><span class="sound-sub">Waves</span></button>
+      <button class="sound-btn" onclick="RotbeeTimer.playSound('fire')"><span class="sound-ico">🔥</span><span class="sound-name">Fire</span><span class="sound-sub">Warm</span></button>
+      <button class="sound-btn" onclick="RotbeeTimer.playSound('rain')"><span class="sound-ico">🌧️</span><span class="sound-name">Rain</span><span class="sound-sub">Soft</span></button>
+      <button class="sound-btn" onclick="RotbeeTimer.playSound('nature')"><span class="sound-ico">🌳</span><span class="sound-name">Nature</span><span class="sound-sub">Birds</span></button>
+    </div>
+    <div class="timer-status" id="tStatus">Stay focused for 25 minutes</div>
+    <div class="timer-controls">
+      <button class="timer-ctrl-btn" onclick="RotbeeTimer.reset()">↺</button>
+      <button class="timer-ctrl-btn timer-ctrl-main" onclick="RotbeeTimer.toggle()">⏸</button>
+      <button class="timer-ctrl-btn" onclick="RotbeeTimer.stop()">⏹</button>
+    </div>
+    <button class="timer-settings-btn" onclick="RotbeeTimer.openSettings()">⚙️</button>
+  </div>
+</div>
+
+<div id="timerSettingsSection" class="section">
+  <div class="timer-settings-screen">
+    <div class="timer-settings-header">
+      <button class="timer-settings-back" onclick="RotbeeTimer.closeSettings()">←</button>
+      <h2>تنظیمات</h2>
+    </div>
+    <div class="timer-slider-group">
+      <label>پومودورو <span id="tPomodoroVal">۲۵</span> دقیقه</label>
+      <input type="range" id="tPomodoro" min="5" max="60" value="25" oninput="document.getElementById('tPomodoroVal').textContent=String(this.value).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})">
+    </div>
+    <div class="timer-slider-group">
+      <label>استراحت <span id="tBreakVal">۵</span> دقیقه</label>
+      <input type="range" id="tBreak" min="1" max="15" value="5" oninput="document.getElementById('tBreakVal').textContent=String(this.value).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})">
+    </div>
+    <div class="timer-slider-group">
+      <label>استراحت طولانی <span id="tLongBreakVal">۱۵</span> دقیقه</label>
+      <input type="range" id="tLongBreak" min="10" max="30" value="15" oninput="document.getElementById('tLongBreakVal').textContent=String(this.value).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})">
+    </div>
+    <div class="timer-slider-group">
+      <label>استراحت طولانی هر <span id="tLongEveryVal">۴</span> پومودورو</label>
+      <input type="range" id="tLongEvery" min="2" max="8" value="4" oninput="document.getElementById('tLongEveryVal').textContent=String(this.value).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})">
+    </div>
+    <div class="timer-bg-section">
+      <h3>رنگ پس‌زمینه</h3>
+      <p class="timer-bg-sub">رنگ‌های ساده برای ظاهر تمیزتر</p>
+      <div class="timer-bg-grid" id="tBgGrid"></div>
+    </div>
+    <button class="timer-save-btn" onclick="RotbeeTimer.closeSettings()">ذخیره</button>
+  </div>
+</div>
+
+<div id="plannerFullSection" class="section">
+  <div class="planner-screen">
+    <div class="planner-header">
+      <h1>برنامه ریز هفتگی</h1>
+    </div>
+    <div class="planner-date-nav">
+      <div class="planner-date-display">شنبه تا جمعه</div>
+    </div>
+    <div class="planner-tabs" id="plannerDayTabs"></div>
+    <div class="planner-blocks" id="plannerBlocks"></div>
+    <div class="planner-cards">
+      <div class="planner-card">
+        <h3>🎯 دروس این هفته</h3>
+        <div id="plannerCardSubjects"></div>
+      </div>
+      <div class="planner-card">
+        <h3>📋 مرور و آزمون</h3>
+        <div style="font-size:11px;color:#6a5f8f;line-height:1.8;"><div>• حل تست</div><div>• مرور جزوه</div><div>• آزمون آزمایشی</div></div>
+      </div>
+      <div class="planner-card">
+        <h3>🏆 اهداف این هفته</h3>
+        <div style="font-size:11px;color:#6a5f8f;line-height:1.8;"><div>• مباحث ضعیف</div></div>
+      </div>
+      <div class="planner-card">
+        <h3>📝 یادداشت‌ها</h3>
+        <textarea placeholder="یادداشت..." style="width:100%;min-height:40px;border:1px solid #d4c5e8;border-radius:6px;padding:6px;font-family:inherit;font-size:11px;background:transparent"></textarea>
+      </div>
+    </div>
+    <button class="planner-add-btn" onclick="RotbeePlanner.addBlock()">+ افزودن برنامه</button>
   </div>
 </div>
 
