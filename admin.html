@@ -6,6 +6,10 @@
 <title>پنل مدیریت Rotbee</title>
 <link rel="manifest" href="manifest-admin.json">
 <meta name="theme-color" content="#06b6d4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rotbee Admin">
+<link rel="apple-touch-icon" href="icons/logo.png">
+<script src="config.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: linear-gradient(180deg, #0f172a, #1e1b4b); color: #fff; font-family: Tahoma, sans-serif; min-height: 100vh; padding: 20px; }
@@ -19,8 +23,11 @@
   .field:focus { outline: none; border-color: #22d3ee; }
   .btn { display: block; width: 100%; padding: 12px; margin: 8px 0; background: linear-gradient(135deg, #22d3ee, #06b6d4); color: #000; border: none; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: bold; cursor: pointer; }
   .btn:active { transform: scale(.98); }
+  .btn-free { background: linear-gradient(135deg, #a78bfa, #8b5cf6); color: #fff; }
   .chip { display: inline-block; padding: 8px 14px; margin: 4px 3px; background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(6,182,212,.4); border-radius: 20px; cursor: pointer; font-family: inherit; font-size: 13px; }
   .chip.sel { background: linear-gradient(135deg, #22d3ee, #06b6d4); color: #000; font-weight: bold; }
+  .chip-free { border-color: rgba(167,139,250,.6); }
+  .chip-free.sel { background: linear-gradient(135deg, #a78bfa, #8b5cf6); color: #fff; }
   .code { background: #000; padding: 16px; border-radius: 12px; text-align: center; font-family: monospace; font-size: 15px; color: #22d3ee; border: 1px solid rgba(6,182,212,.4); margin: 12px 0; letter-spacing: 1.5px; word-break: break-all; }
   .err { color: #f87171; background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.4); padding: 10px; border-radius: 8px; margin: 8px 0; font-size: 13px; }
   .hide { display: none !important; }
@@ -46,7 +53,6 @@
   .pwd-status { padding: 8px; background: rgba(52,211,153,.15); border-radius: 8px; font-size: 11px; color: #34d399; margin: 8px 0; }
   .pwd-status.warn { background: rgba(251,191,36,.15); color: #fbbf24; }
 </style>
-<script src="config.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -77,7 +83,7 @@
       </div>
       <p class="lbl">مدت:</p>
       <div id="daysChips">
-        <button class="chip" data-days="1" onclick="Admin.selectDays(1,this)">🎁 ۲۴ ساعت رایگان</button>
+        <button class="chip chip-free" data-days="1" onclick="Admin.selectDays(1,this)">🎁 ۲۴ ساعت رایگان</button>
         <button class="chip" data-days="30" onclick="Admin.selectDays(30,this)">۳۰ روز</button>
         <button class="chip" data-days="90" onclick="Admin.selectDays(90,this)">۹۰ روز</button>
         <button class="chip" data-days="180" onclick="Admin.selectDays(180,this)">۱۸۰ روز</button>
@@ -85,7 +91,7 @@
       </div>
       <div id="genErr" class="err hide"></div>
       <button class="btn" onclick="Admin.generateCode()">تولید کد</button>
-      <button class="btn" style="background:linear-gradient(135deg,#a78bfa,#8b5cf6);color:#fff;" onclick="Admin.quickFree24()">🎁 کد ۲۴ ساعته رایگان فوری</button>
+      <button class="btn btn-free" onclick="Admin.quickFree24()">🎁 کد ۲۴ ساعته رایگان فوری</button>
       <div id="codeBox" class="code hide"></div>
     </div>
 
@@ -94,6 +100,7 @@
         <h2>👥 مشترکین (<span id="subsCount">۰</span>)</h2>
         <div>
           <button class="b-sm b-c" onclick="Admin.refreshSubs()">🔄</button>
+          <button class="b-sm b-c" onclick="Admin.debugSubs()">📋 لیست خام</button>
           <button class="b-sm b-y" onclick="Admin.resetPassword()">🔑 تغییر رمز</button>
           <button class="b-sm b-r" onclick="Admin.resetAll()">🗑 ریست کاربران</button>
           <button class="b-sm b-c" onclick="Admin.debugInfo()">🔍 دیباگ</button>
@@ -351,7 +358,8 @@
         var toRemove = [];
         for (var i = 0; i < localStorage.length; i++) {
           var k = localStorage.key(i);
-          if (k === 'rotbee_admin_pass' || k === 'rotbee_admin_logged') continue;
+          // حفظ کلیدهای مدیریتی و لیست مشترکین (برای جلوگیری از باگ)
+          if (k === 'rotbee_admin_pass' || k === 'rotbee_admin_logged' || k === 'rotbee_subscribers') continue;
           toRemove.push(k);
         }
         for (var j = 0; j < toRemove.length; j++) {
@@ -384,10 +392,34 @@
         }
       } catch(e) {}
 
-      alert('✅ همه داده‌ها پاک شد.\n\nاگر روی iPhone هستید، Safari را ببندید و باز کنید.');
+      alert('✅ همه داده‌ها پاک شد (لیست مشترکین حفظ شد).\n\nاگر روی iPhone هستید، Safari را ببندید و باز کنید.');
       setTimeout(function() {
         window.location.replace(window.location.pathname + '?r=' + Math.random().toString(36).substring(2) + '&t=' + Date.now());
       }, 1200);
+    },
+
+    debugSubs: function() {
+      var raw = localStorage.getItem('rotbee_subscribers');
+      var parsed = [];
+      try { parsed = JSON.parse(raw || '[]'); } catch(e) {}
+      var info = '📋 rotbee_subscribers:\n\n';
+      info += 'حجم خام: ' + (raw ? raw.length : 0) + ' کاراکتر\n';
+      info += 'تعداد: ' + parsed.length + '\n\n';
+      if (parsed.length) {
+        info += parsed.slice(0, 5).map(function(s) {
+          return '• ' + (s.firstName||'?') + ' ' + (s.lastName||'?') + '\n  📱 ' + (s.mobile||'?') + '\n  🔑 ' + (s.deviceId||'?') + '\n  🕐 ' + (s.registeredAt ? new Date(s.registeredAt).toLocaleString('fa-IR') : '?');
+        }).join('\n\n');
+        if (parsed.length > 5) info += '\n\n... و ' + (parsed.length - 5) + ' نفر دیگر';
+      } else {
+        info += '❌ خالی!\n\n';
+        info += 'دلایل ممکن:\n';
+        info += '۱) کاربر روی دستگاه دیگه ثبت‌نام کرده (نیاز به API)\n';
+        info += '۲) resetAll اجرا شده (قبل از این fix)\n';
+        info += '۳) کش مرورگر پاک شده\n';
+        info += '۴) هنوز کسی ثبت‌نام نکرده';
+      }
+      alert(info);
+      console.log('rotbee_subscribers:', parsed);
     },
 
     debugInfo: function() {
@@ -414,48 +446,12 @@
   });
 })();
 </script>
-
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
     navigator.serviceWorker.register('sw-admin.js', {updateViaCache:'none'}).catch(function(){});
   });
 }
-</script>
-
-<script>
-// ═══ API Sync (auto-refresh from Flask bot) ═══
-setTimeout(function() {
-  var base = window.ROTBEE_CONFIG && window.ROTBEE_CONFIG.API_BASE;
-  if (!base) return;
-
-  async function syncFromAPI() {
-    try {
-      var res = await fetch(base + '/api/users', {cache:'no-store'});
-      if (!res.ok) return;
-      var users = await res.json();
-      if (!Array.isArray(users) || !users.length) return;
-      var subs = users.map(function(u){
-        var fullName = u.n || '';
-        var parts = fullName.split(' ');
-        return {
-          deviceId: u.did || '',
-          firstName: parts[0] || '',
-          lastName: parts.slice(1).join(' ') || '',
-          mobile: u.m || '',
-          lastSeen: u.last_seen ? new Date(u.last_seen).getTime() : 0,
-          status: 'active',
-          registeredAt: u.ts ? new Date(u.ts).getTime() : Date.now()
-        };
-      });
-      localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
-      if (Admin && Admin.refreshSubs) Admin.refreshSubs();
-    } catch(e) { console.warn('API sync:', e.message); }
-  }
-
-  syncFromAPI();
-  setInterval(syncFromAPI, 30000);
-}, 1000);
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// ═══════════ Rotbee Onboarding v3 — تاریخ و کد ملی اصلاح‌شده ═══════════
+// ═══════════ Rotbee Onboarding v4 — باگ ثبت‌نام رفع شد ═══════════
 (function () {
   const FIELDS = [
     'firstName','lastName','fatherName','nationalId','mobile','birthCertNo',
@@ -7,7 +7,6 @@
     'targetPercent','studySessions','hoursPerSession','alarmTime','testMinutes'
   ];
 
-  // تبدیل اعداد فارسی/عربی به انگلیسی
   function toEnDigits(s) {
     if (!s) return '';
     return String(s)
@@ -20,26 +19,21 @@
     return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
   }
 
-  // اصلاح خودکار تاریخ تولد: 1376/11/12 یا 1376-11-12 یا 13761112 → 1376/11/12
   function normalizeDate(val) {
     let s = String(val || '')
       .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
       .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
       .replace(/[-\.]/g, '/')
       .replace(/\s+/g, '');
-    // 8 رقمی خالص → YYYY/MM/DD
     if (/^\d{8}$/.test(s)) {
       s = s.slice(0,4) + '/' + s.slice(4,6) + '/' + s.slice(6,8);
     }
-    // حذف / اضافی و تراز کردن
     const parts = s.split('/').filter(Boolean);
     if (parts.length === 3) {
       let y = parseInt(parts[0], 10);
       let m = parseInt(parts[1], 10);
       let d = parseInt(parts[2], 10);
-      // اگر سال 4 رقمی نبود و 2 رقمی بود
       if (y < 100) y += 1300;
-      // اگر ماه/روز 1 رقمی بود → 2 رقمی
       m = String(m).padStart(2, '0');
       d = String(d).padStart(2, '0');
       s = y + '/' + m + '/' + d;
@@ -58,7 +52,7 @@
 
   window.Onboarding = {
     async check() {
-      // ═══ Auto-reset check (based on version.json reset_before) ═══
+      // Auto-reset بر اساس reset_before
       try {
         const vRes = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
         if (vRes.ok) {
@@ -66,7 +60,6 @@
           if (vData.reset_before) {
             const p = await Store.get('profile');
             if (p && p.createdAt && p.createdAt < vData.reset_before) {
-              console.log('🔄 Auto-reset: profile older than reset_before');
               const keys = [];
               for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
@@ -82,13 +75,12 @@
                   setTimeout(resolve, 1500);
                 } catch(e) { resolve(); }
               });
-              console.log('✅ Auto-reset done, reloading...');
               location.reload();
               return false;
             }
           }
         }
-      } catch(e) { console.warn('Auto-reset check failed:', e); }
+      } catch(e) {}
 
       const p = await Store.get('profile');
       if (!p || !p.completed) { showRegister(); return false; }
@@ -130,7 +122,6 @@
         data[f] = el ? el.value.trim() : '';
       }
 
-      // اصلاح خودکار فرمت‌ها
       data.nationalId = toEnDigits(data.nationalId);
       data.mobile = toEnDigits(data.mobile);
       data.postalCode = toEnDigits(data.postalCode);
@@ -142,7 +133,7 @@
       data.hoursPerSession = toEnDigits(data.hoursPerSession);
       data.testMinutes = toEnDigits(data.testMinutes);
       data.birthDate = normalizeDate(data.birthDate);
-      // برگردوندن به input
+
       const setVal = (k, v) => { const el = document.getElementById('reg_' + k); if (el) el.value = v; };
       setVal('nationalId', data.nationalId);
       setVal('mobile', data.mobile);
@@ -163,13 +154,12 @@
       if (!/^09\d{9}$/.test(data.mobile)) return this._err('شماره موبایل باید با 09 شروع شده و ۱۱ رقم باشد.');
       if (data.postalCode && !/^\d{10}$/.test(data.postalCode)) return this._err('کد پستی باید ۱۰ رقم باشد.');
 
-      // اعتبارسنجی تاریخ تولد
       if (!/^\d{4}\/\d{2}\/\d{2}$/.test(data.birthDate)) {
         return this._err('تاریخ تولد باید به فرمت ۱۳۷۶/۱۱/۱۲ باشد.');
       }
       const [by, bm, bd] = data.birthDate.split('/').map(n => parseInt(n, 10));
       if (by < 1300 || by > 1420 || bm < 1 || bm > 12 || bd < 1 || bd > 31) {
-        return this._err('تاریخ تولد نامعتبر است. سال باید ۱۳۰۰ تا ۱۴۲۰ باشد.');
+        return this._err('تاریخ تولد نامعتبر است. سال ۱۳۰۰ تا ۱۴۲۰.');
       }
 
       const target = parseFloat(data.targetPercent);
@@ -191,10 +181,17 @@
         userName: data.firstName
       };
 
-      await Store.set('profile', profile);
+      // ═══ ۱) ذخیره پروفایل ═══
+      try {
+        await Store.set('profile', profile);
+      } catch(e) {
+        console.error('❌ Store.set profile failed:', e);
+        return this._err('خطا در ذخیره پروفایل: ' + e.message);
+      }
+
       try { localStorage.removeItem('rotbee_user'); } catch(e) {}
 
-      // ═══ Pre-load questions (برای استفاده بعد از ثبت‌نام) ═══
+      // ═══ ۲) Pre-load questions ═══
       try {
         if (window.App && (!App.questions || App.questions.length === 0)) {
           if (App.loadFromIndexedDB) {
@@ -210,10 +207,23 @@
         }
       } catch(e) { console.warn('Pre-load failed:', e); }
 
-      // ═══ ثبت در لیست مشترکین (برای پنل ادمین) ═══
+      // ═══ ۳) ذخیره در لیست مشترکین (باگ fix) ═══
       try {
+        // deviceId با ۳ لایه fallback
+        let deviceId = (window.App && window.App.deviceId) || localStorage.getItem('rotbee_device_id');
+        if (!deviceId && window.App && typeof window.App.getOrCreateDeviceId === 'function') {
+          deviceId = window.App.getOrCreateDeviceId();
+        }
+        if (!deviceId) {
+          let id = '';
+          const chars = '0123456789ABCDEF';
+          for (let i = 0; i < 8; i++) id += chars[Math.floor(Math.random() * 16)];
+          deviceId = id;
+          try { localStorage.setItem('rotbee_device_id', id); } catch(e) {}
+          if (window.App) window.App.deviceId = id;
+        }
+
         const subs = JSON.parse(localStorage.getItem('rotbee_subscribers') || '[]');
-        const deviceId = (window.App && App.deviceId) || localStorage.getItem('rotbee_device_id') || '?';
         const idx = subs.findIndex(s => s.deviceId === deviceId);
         const sub = {
           deviceId,
@@ -235,13 +245,22 @@
           prevJamExam: data.prevJamExam,
           prevJamCount: data.prevJamCount,
           registeredAt: Date.now(),
+          lastSeen: Date.now(),
           status: 'pending'
         };
-        if (idx >= 0) subs[idx] = { ...subs[idx], ...sub, registeredAt: subs[idx].registeredAt || Date.now() };
-        else subs.push(sub);
+        if (idx >= 0) {
+          subs[idx] = Object.assign({}, subs[idx], sub, { registeredAt: subs[idx].registeredAt || Date.now() });
+        } else {
+          subs.push(sub);
+        }
         localStorage.setItem('rotbee_subscribers', JSON.stringify(subs));
-      } catch(e) {}
+        console.log('✅ Subscriber saved. Total:', subs.length, 'DeviceID:', deviceId, 'Name:', data.firstName, data.lastName);
+      } catch(e) {
+        console.error('❌ Save subscriber failed:', e);
+        alert('⚠️ خطا در ذخیره‌سازی پروفایل در لیست مشترکین:\n' + e.message + '\n\nلطفاً از حالت Private خارج شوید یا مرورگر دیگری امتحان کنید.');
+      }
 
+      // ═══ ۴) شروع تحلیل ═══
       this.runAnalysis(profile);
     },
 
@@ -294,7 +313,9 @@
       const box = document.getElementById('analysisResult');
       if (!box) return;
 
-      box.classList.remove('hidden'); box.classList.add('active');
+      box.classList.remove('hidden');
+      box.classList.add('active');
+
       document.getElementById('arAvatar').src = profile.avatar || 'icons/logo.png';
       document.getElementById('arName').textContent = profile.firstName + ' ' + profile.lastName;
       document.getElementById('arTarget').textContent = toFa(profile.targetPercent) + '٪';
@@ -321,7 +342,8 @@
       const enterBtn = document.getElementById('arEnterBtn');
       if (enterBtn) {
         enterBtn.onclick = () => {
-          box.classList.add('hidden'); box.classList.remove('active');
+          box.classList.add('hidden');
+          box.classList.remove('active');
           const saved = localStorage.getItem('rotbee_user');
           if (saved) {
             try {
