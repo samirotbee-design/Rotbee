@@ -1,0 +1,26 @@
+<!-- Photo Section (تو myDashboard) -->
+<div id="profilePhotoCard" class="glass-card" style="display:none;">
+  <h3 class="gold-text" style="margin-bottom:10px;">📸 عکس پروفایل</h3>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <button id="profilePhotoBtn" class="btn btn-gold" style="flex:1;min-width:140px;font-size:12px;">🖼️ از گالری</button>
+    <button id="profileCameraBtn" class="btn btn-gold" style="flex:1;min-width:140px;font-size:12px;">📷 با دوربین</button>
+    <button id="profileRemoveBtn" class="btn btn-secondary" style="width:100%;font-size:12px;">🗑 حذف عکس</button>
+  </div>
+</div>
+
+<!-- Planner Extended (داخل plannerFullSection) -->
+<div id="plannerExtras" style="margin-top:14px;">
+  <div class="glass-card gold-border">
+    <h3 class="gold-text" style="margin-bottom:8px;">📊 آنالیتیکس هفته</h3>
+    <div id="plannerAnalytics"></div>
+  </div>
+  <div class="glass-card">
+    <h3 class="gold-text" style="margin-bottom:8px;">💪 عادت‌های امروز</h3>
+    <div id="plannerHabits"></div>
+  </div>
+  <div class="glass-card">
+    <h3 class="gold-text" style="margin-bottom:8px;">💡 سطل ایده‌ها</h3>
+    <button class="btn btn-gold" style="width:100%;font-size:12px;margin-bottom:8px;" onclick="RotbeePlannerPlus.addBrainDump()">+ ثبت ایده جدید</button>
+    <div id="plannerBrainDump"></div>
+  </div>
+</div>

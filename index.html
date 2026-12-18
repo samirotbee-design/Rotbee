@@ -618,11 +618,12 @@
 <button class="btn btn-gold" style="margin-top:12px;" onclick="Features.alarm.save()">تنظیم</button>
 <button class="tutorial-btn" onclick="Features.alarm.close()">بستن</button></div></div>
 <script src="features.js"></script><script src="mydash.js"></script><script src="timer_planner.js"></script>
+<script src="planner_plus.js"></script>
 <script src="app.js"></script>
 <script>
 /* ═══ Auto-Update Engine (iOS + Android) ═══ */
 (function() {
-  var APP_BUILD = 'v2.13.0-20261218';
+  var APP_BUILD = 'v2.14.0-20261218';
   var reloading = false;
 
   function forceReload() {
@@ -706,7 +707,16 @@
       <div class="header-title">👤 داشبورد من</div>
       <button class="header-btn" onclick="App.goTo('help')">؟</button>
     </div>
-    <div id="mydashContent"></div>
+    <div id="mydashContent"></div><!-- Photo Section -->
+<div id="profilePhotoCard" class="glass-card" style="margin-top:14px;">
+  <h3 class="gold-text" style="margin-bottom:10px;">📸 عکس پروفایل</h3>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <button id="profilePhotoBtn" class="btn btn-gold" style="flex:1;min-width:140px;font-size:12px;">🖼️ از گالری</button>
+    <button id="profileCameraBtn" class="btn btn-gold" style="flex:1;min-width:140px;font-size:12px;">📷 با دوربین</button>
+    <button id="profileRemoveBtn" class="btn btn-secondary" style="width:100%;font-size:12px;">🗑 حذف عکس</button>
+  </div>
+</div>
+
   </div>
 </div>
 
@@ -872,7 +882,23 @@
         <textarea placeholder="یادداشت..." style="width:100%;min-height:40px;border:1px solid #d4c5e8;border-radius:6px;padding:6px;font-family:inherit;font-size:11px;background:transparent"></textarea>
       </div>
     </div>
-    <button class="planner-add-btn" onclick="RotbeePlanner.addBlock()">+ افزودن برنامه</button>
+    <button class="planner-add-btn" onclick="RotbeePlannerPlus.add()">+ افزودن برنامه</button>
+<div id="plannerExtras" style="margin-top:14px;">
+  <div class="glass-card gold-border">
+    <h3 class="gold-text" style="margin-bottom:8px;">📊 آنالیتیکس هفته</h3>
+    <div id="plannerAnalytics"></div>
+  </div>
+  <div class="glass-card">
+    <h3 class="gold-text" style="margin-bottom:8px;">💪 عادت‌های امروز</h3>
+    <div id="plannerHabits"></div>
+  </div>
+  <div class="glass-card">
+    <h3 class="gold-text" style="margin-bottom:8px;">💡 سطل ایده‌ها</h3>
+    <button class="btn btn-gold" style="width:100%;font-size:12px;margin-bottom:8px;" onclick="RotbeePlannerPlus.addBrainDump()">+ ثبت ایده جدید</button>
+    <div id="plannerBrainDump"></div>
+  </div>
+</div>
+
   </div>
 </div>
 
